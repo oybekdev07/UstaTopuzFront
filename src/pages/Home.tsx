@@ -1,0 +1,362 @@
+import { FC, InputHTMLAttributes, useEffect, useState } from "react";
+import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
+import { HiChevronRight } from "react-icons/hi";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "../firebase/config";
+
+/* BUTTON */
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "default" | "ghost" | "secondary";
+}
+export const Button: FC<ButtonProps> = ({
+  variant = "default",
+  children,
+  className = "",
+  ...props
+}) => {
+  const base =
+    "px-4 py-2 rounded-xl font-medium focus:outline-none transition-all duration-200 flex items-center justify-center";
+
+  const variants = {
+    default:
+      "bg-gradient-to-r from-green-600 to-emerald-500 text-white hover:from-green-700 hover:to-emerald-600 shadow-md hover:shadow-lg",
+    ghost:
+      "bg-transparent text-green-600 hover:bg-green-50 border border-green-600",
+    secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
+  };
+
+  return (
+    <button className={`${base} ${variants[variant]} ${className}`} {...props}>
+      {children}
+    </button>
+  );
+};
+
+/* INPUT */
+interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  withIcon?: boolean;
+}
+export const Input: FC<InputProps> = ({
+  className = "",
+  withIcon,
+  ...props
+}) => (
+  <div className="relative">
+    <input
+      className={`border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-green-600 w-full ${className}`}
+      {...props}
+    />
+    {withIcon && (
+      <Search className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+    )}
+  </div>
+);
+
+/* CATEGORY */
+interface CategoryProps {
+  name: string;
+  icon: string;
+  onClick: () => void;
+  active: boolean;
+}
+export const Category: FC<CategoryProps> = ({
+  name,
+  icon,
+  onClick,
+  active,
+}) => (
+  <div
+    onClick={onClick}
+    className={`flex flex-col items-center gap-2 cursor-pointer transition-transform duration-300 ${
+      active ? "scale-105" : ""
+    }`}
+  >
+    <div className="w-[114px] h-[114px] rounded-full p-1 bg-gradient-to-br from-white to-green-600 hover:scale-110 transition-transform duration-300 ease-in-out overflow-clip">
+      <div className="w-full h-full rounded-full p-1 bg-white flex items-center justify-center">
+        <img
+          src={icon}
+          alt={name}
+          className="object-contain w-[100px] h-[100px]"
+        />
+      </div>
+    </div>
+    <span
+      className={`text-sm text-center font-medium ${
+        active ? "text-green-600" : "text-gray-800"
+      }`}
+    >
+      {name}
+    </span>
+  </div>
+);
+
+/* MASTER CARD */
+interface MasterCardProps {
+  avatarUrl: string;
+  name: string;
+  rating: number;
+  experience: number;
+  badgeText?: string;
+  location: string;
+  services: string[];
+  priceRange: string;
+}
+export const MasterCard: FC<MasterCardProps> = ({
+  avatarUrl,
+  name,
+  rating,
+  experience,
+  badgeText,
+  location,
+  services,
+  priceRange,
+}) => {
+  const fullStars = Math.floor(rating);
+  const hasHalf = rating - fullStars >= 0.5;
+
+  return (
+    <div className="border border-gray-300 rounded-xl p-6 relative bg-white w-[400px] cursor-pointer">
+      {/* ACTION BUTTONS */}
+      <div className="absolute top-4 right-4 flex space-x-2">
+        <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
+          <Phone className="w-5 h-5" />
+        </button>
+        <button className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer">
+          <Heart className="w-5 h-5 text-gray-400" />
+        </button>
+      </div>
+
+      {/* INFO */}
+      <div className="flex items-center space-x-4 mb-4">
+        <img
+          src={avatarUrl}
+          alt={name}
+          className="w-16 h-16 rounded-full object-cover"
+        />
+        <div>
+          <p className="text-lg font-semibold text-gray-900">
+            {name.length > 17 ? (
+              <>
+                {name.slice(0, 17)}
+                <br />
+                {name.slice(17)}
+              </>
+            ) : (
+              name
+            )}
+          </p>
+          <div className="flex items-center mt-1">
+            {[...Array(fullStars)].map((_, i) => (
+              <Star key={i} className="w-4 h-4 text-yellow-400" />
+            ))}
+            {hasHalf && <Star className="w-4 h-4 text-yellow-400 opacity-50" />}
+            {[...Array(5 - fullStars - (hasHalf ? 1 : 0))].map((_, i) => (
+              <Star key={i + fullStars + 1} className="w-4 h-4 text-gray-200" />
+            ))}
+            <span className="text-sm text-gray-500 ml-2">
+              ({experience} yillik tajriba)
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {badgeText && (
+        <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md mb-4">
+          {badgeText}
+        </span>
+      )}
+
+      <div className="flex items-center text-sm text-gray-500 mb-4">
+        <MapPin className="w-4 h-4 mr-1" />
+        {location}
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-6">
+        {services.map((service, idx) => (
+          <span
+            key={idx}
+            className="bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full"
+          >
+            {service}
+          </span>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <p className="text-base font-semibold text-gray-900">
+          Xizmat narxi: {priceRange} so'm
+        </p>
+        <button className="bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-green-700 cursor-pointer">
+          Buyurtma Xizmati
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* HOME PAGE */
+export default function Home() {
+  const [elonlar, setElonlar] = useState<any[]>([]);
+  const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  useEffect(() => {
+    const getDocuments = async () => {
+      const querySnapshot = await getDocs(collection(db, "ustalar"));
+      const data: any[] = [];
+      querySnapshot.forEach((doc) => {
+        data.push({ id: doc.id, ...doc.data() });
+      });
+      setElonlar(data);
+    };
+
+    getDocuments();
+  }, []);
+
+  const categories = [
+    { name: "Qurilish va ta’mirlash", icon: "/profil.png" },
+    { name: "Elekterik va santexnika", icon: "/Elektrik-Santexnika.svg" },
+    {
+      name: "Sovutish va isitish texnikasi",
+      icon: "/Sovutish-va-isitish-texnikasi.svg",
+    },
+    { name: "Kamera", icon: "/kamera.svg" },
+    { name: "Mebel va interyer", icon: "/mebel.svg" },
+    { name: "Avto xizmatlar", icon: "/Avto-xizmatlar.svg" },
+    { name: "Bog’ xizmatlari", icon: "/bogbon.png" },
+    { name: "Texnika va gadjetlar", icon: "/texnika-va-gatjetla.svg" },
+  ];
+
+  const filteredElonlar = elonlar.filter((e) => {
+    const matchesSearch =
+      search === "" ||
+      e.ism.toLowerCase().includes(search.toLowerCase()) ||
+      (Array.isArray(e.mutaxasislik)
+        ? e.mutaxasislik.some((m: string) =>
+            m.toLowerCase().includes(search.toLowerCase())
+          )
+        : e.mutaxasislik.toLowerCase().includes(search.toLowerCase()));
+
+    // ✅ Kategoriya filtri qisman moslik bilan
+    const matchesCategory =
+      !selectedCategory ||
+      e.kategoriya?.toLowerCase().includes(selectedCategory.toLowerCase());
+
+    return matchesSearch && matchesCategory;
+  });
+
+  return (
+    <div className="bg-gradient-to-b">
+      <div className="text-gray-900">
+        {/* HERO */}
+        <section>
+          <div className="py-[30px] lg:py-[45px] md:py-[57px] px-3.5 lg:px-4 md:px-5 grid lg:grid-cols-2 gap-8 items-center mx-auto max-w-7xl">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
+                  Karyerangizni
+                </span>{" "}
+                biz bilan boshlang
+              </h1>
+              <p className="mb-8 text-[20px] text-[#90A4BB] max-w-[600px]">
+                Karyerangizni rivojlantirish uchun eng yaxshi imkoniyat shu
+                yerda. Biz yillar davomida sizga a'lo darajadagi kadrlarni
+                yollashda yordam beradi.
+              </p>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center max-w-2xl gap-3">
+                <div className="flex-1 w-full">
+                  <Input
+                    placeholder="O'zingizga kerakli ustani qidiring"
+                    withIcon
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <Button className="whitespace-nowrap cursor-pointer">
+                  <Search className="w-4 h-4 mr-2" />
+                  Qidirish
+                </Button>
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <div className="relative">
+                <div className="absolute -top-6 -right-6 w-24 h-24 bg-yellow-400 rounded-full opacity-20"></div>
+                <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-green-400 rounded-full opacity-20"></div>
+                <img
+                  src="/usta.png"
+                  alt="Hero"
+                  className="w-[85%] h-auto rounded-2xl shadow-xl relative z-10"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CATEGORIES */}
+        <section className="bg-gray-50">
+          <div className="mx-auto max-w-7xl lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold mb-10">
+                Bizning kategoriyalarimiz
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-4">
+              {categories.map((category, i) => (
+                <Category
+                  key={i}
+                  name={category.name}
+                  icon={category.icon}
+                  active={selectedCategory === category.name}
+                  onClick={() =>
+                    setSelectedCategory(
+                      selectedCategory === category.name ? null : category.name
+                    )
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ANNOUNCEMENTS */}
+        <section className="bg-gray-50">
+          <div className="mx-auto max-w-7xl flex flex-col items-center lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
+            <h2 className="text-2xl font-bold mb-8 text-center">
+              Topdagi e'lonlar
+            </h2>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 lg:gap-6 md:gap-4 gap-4">
+              {filteredElonlar.length > 0 ? (
+                filteredElonlar.map((e) => (
+                  <MasterCard
+                    key={e.id}
+                    avatarUrl="/images/ruslan.jpg"
+                    name={e.ism}
+                    rating={4.8}
+                    experience={e.tajriba}
+                    badgeText={e.murojaatVaqti}
+                    location={e.manzil}
+                    services={
+                      Array.isArray(e.mutaxasislik)
+                        ? e.mutaxasislik
+                        : [e.mutaxasislik]
+                    }
+                    priceRange={e.narx}
+                  />
+                ))
+              ) : (
+                <p className="text-gray-500">Hech narsa topilmadi...</p>
+              )}
+            </div>
+
+            <div className="mt-10 ml-auto">
+              <button className="text-[#009966] font-medium text-[20px] flex items-center cursor-pointer">
+                Yana ko'rish
+                <HiChevronRight className="pt-1 w-7 h-7" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,113 @@
+import { AiFillHome } from "react-icons/ai";
+import { CgProfile } from "react-icons/cg";
+import { FaFacebook, FaInstagram, FaTelegram } from "react-icons/fa";
+import { IoIosAddCircle } from "react-icons/io";
+import { RxHamburgerMenu } from "react-icons/rx";
+import { Link } from "react-router-dom";
+
+function Footer() {
+  return (
+    <>
+      <div className="shadow-inner shadow-gray-300 overflow-x-hidden">
+        <div className="lg:py-[93px] sm:py-[60px] py-4 md:px-10 lg:px-5 mx-auto lg:max-w-[819px] md:max-w-[819px] max-w-[400px] text-[13px] font-medium text-[#000000] flex flex-col-reverse md:flex-row lg:flex-row justify-between lg:gap-10 gap-4">
+          {/* Icons */}
+          <div className="w-full lg:w-1/2">
+            <span className="flex items-center gap-[30px] mb-5">
+              <FaInstagram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+              <FaTelegram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+              <FaFacebook className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+            </span>
+            <fieldset className="fieldset">
+              <legend className="fieldset-legend">Til</legend>
+              <select
+                defaultValue="O’zbek"
+                className="select lg:max-w-[250px] md:max-w-[250px] max-w-[400px] h-[40px] bg-transparent"
+              >
+                <option>O’zbek</option>
+                <option>Rus</option>
+                <option>English</option>
+              </select>
+            </fieldset>
+          </div>
+          {/* Icons */}
+          <hr className="border-[#90A4BB] lg:hidden md:hidden" />
+          {/* Links */}
+          <div className="flex lg:flex-row lg:justify-between md:gap-5 gap-[40px] w-full">
+            <div className="flex flex-col gap-[15px]">
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                Biz haqimizda
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                E’lon beruvchilarga bag’ishlangan
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                O’zbekiston mobile yangiliklari
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                Ustatop.uz adminiga yozish
+              </Link>
+            </div>
+            <div className="flex flex-col gap-[15px]">
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                Shaxsiy hisob
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/elonjoylash"
+              >
+                E’lon joylashtirish
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/"
+              >
+                E’lon joylashtirish qoidalari
+              </Link>
+            </div>
+          </div>
+          {/* Links */}
+        </div>
+      </div>
+
+      {/* Mobile foot header */}
+      <div className="fixed bottom-0 left-0 w-full shadow-[4px_4px_20px_0px_#0099661A,_-4px_-4px_20px_0px_#0099661A] bg-white z-50 overflow-x-hidden">
+        <div className="md:hidden lg:hidden flex justify-between mx-auto max-w-[639px] px-5 w-full py-3">
+          <Link to="/" className="flex flex-col items-center gap-2">
+            <AiFillHome className="w-[30px] h-[30px] text-[#444950]" />
+            <p>Home</p>
+          </Link>
+          <Link to="/" className="flex flex-col items-center gap-2">
+            <RxHamburgerMenu className="w-[30px] h-[30px] text-[#444950]" />
+            <p>Kategoriya</p>
+          </Link>
+          <Link to="/elonjoylash" className="flex flex-col items-center gap-2">
+            <IoIosAddCircle className="w-[30px] h-[30px] text-[#444950]" />
+            <p>E’lon joylash</p>
+          </Link>
+          <Link to="/profil" className="flex flex-col items-center gap-2">
+            <CgProfile className="w-[30px] h-[30px] text-[#444950]" />
+            <p>Profil</p>
+          </Link>
+        </div>
+      </div>
+      {/* Mobile foot header */}
+    </>
+  );
+}
+
+export default Footer;
