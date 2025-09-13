@@ -1,13 +1,14 @@
 import { FC, InputHTMLAttributes, useEffect, useState } from "react";
 import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
-import { HiChevronRight } from "react-icons/hi";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { useNavigate } from "react-router-dom";
 
 /* BUTTON */
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "ghost" | "secondary";
 }
+
 export const Button: FC<ButtonProps> = ({
   variant = "default",
   children,
@@ -16,7 +17,6 @@ export const Button: FC<ButtonProps> = ({
 }) => {
   const base =
     "px-4 py-2 rounded-xl font-medium focus:outline-none transition-all duration-200 flex items-center justify-center";
-
   const variants = {
     default:
       "bg-gradient-to-r from-green-600 to-emerald-500 text-white hover:from-green-700 hover:to-emerald-600 shadow-md hover:shadow-lg",
@@ -24,7 +24,6 @@ export const Button: FC<ButtonProps> = ({
       "bg-transparent text-green-600 hover:bg-green-50 border border-green-600",
     secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200",
   };
-
   return (
     <button className={`${base} ${variants[variant]} ${className}`} {...props}>
       {children}
@@ -36,6 +35,7 @@ export const Button: FC<ButtonProps> = ({
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   withIcon?: boolean;
 }
+
 export const Input: FC<InputProps> = ({
   className = "",
   withIcon,
@@ -59,6 +59,7 @@ interface CategoryProps {
   onClick: () => void;
   active: boolean;
 }
+
 export const Category: FC<CategoryProps> = ({
   name,
   icon,
@@ -98,34 +99,39 @@ interface MasterCardProps {
   experience: number;
   badgeText?: string;
   location: string;
+  phone: string;
   services: string[];
   priceRange: string;
+  onOrder: () => void; // Made required
 }
+
 export const MasterCard: FC<MasterCardProps> = ({
   avatarUrl,
   name,
   rating,
   experience,
   badgeText,
+  phone,
   location,
   services,
   priceRange,
+  onOrder,
 }) => {
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.5;
-
   return (
     <div className="border border-gray-300 rounded-xl p-6 relative bg-white w-[400px] cursor-pointer">
       {/* ACTION BUTTONS */}
       <div className="absolute top-4 right-4 flex space-x-2">
         <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
-          <Phone className="w-5 h-5" />
+          <a href={`tel:${phone}`}>
+            <Phone className="w-5 h-5" />
+          </a>
         </button>
         <button className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer">
           <Heart className="w-5 h-5 text-gray-400" />
         </button>
       </div>
-
       {/* INFO */}
       <div className="flex items-center space-x-4 mb-4">
         <img
@@ -159,18 +165,15 @@ export const MasterCard: FC<MasterCardProps> = ({
           </div>
         </div>
       </div>
-
       {badgeText && (
         <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md mb-4">
           {badgeText}
         </span>
       )}
-
       <div className="flex items-center text-sm text-gray-500 mb-4">
         <MapPin className="w-4 h-4 mr-1" />
         {location}
       </div>
-
       <div className="flex flex-wrap gap-2 mb-6">
         {services.map((service, idx) => (
           <span
@@ -181,13 +184,15 @@ export const MasterCard: FC<MasterCardProps> = ({
           </span>
         ))}
       </div>
-
       <div className="flex flex-col gap-4">
         <p className="text-base font-semibold text-gray-900">
           Xizmat narxi: {priceRange} so'm
         </p>
-        <button className="bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-green-700 cursor-pointer">
-          Buyurtma Xizmati
+        <button
+          onClick={onOrder} // Simplified, no optional check
+          className="bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-green-700 cursor-pointer"
+        >
+          Buyurtma Berish
         </button>
       </div>
     </div>
@@ -199,17 +204,22 @@ export default function Home() {
   const [elonlar, setElonlar] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const getDocuments = async () => {
-      const querySnapshot = await getDocs(collection(db, "ustalar"));
-      const data: any[] = [];
-      querySnapshot.forEach((doc) => {
-        data.push({ id: doc.id, ...doc.data() });
-      });
-      setElonlar(data);
+      try {
+        const querySnapshot = await getDocs(collection(db, "ustalar"));
+        const data: any[] = [];
+        querySnapshot.forEach((doc) => {
+          data.push({ id: doc.id, ...doc.data() });
+        });
+        console.log("Fetched elonlar:", data); // Debugging log
+        setElonlar(data);
+      } catch (error) {
+        console.error("Error fetching ustalar:", error);
+      }
     };
-
     getDocuments();
   }, []);
 
@@ -236,12 +246,9 @@ export default function Home() {
             m.toLowerCase().includes(search.toLowerCase())
           )
         : e.mutaxasislik.toLowerCase().includes(search.toLowerCase()));
-
-    // ✅ Kategoriya filtri qisman moslik bilan
     const matchesCategory =
       !selectedCategory ||
       e.kategoriya?.toLowerCase().includes(selectedCategory.toLowerCase());
-
     return matchesSearch && matchesCategory;
   });
 
@@ -291,7 +298,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-
         {/* CATEGORIES */}
         <section className="bg-gray-50">
           <div className="mx-auto max-w-7xl lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
@@ -317,42 +323,44 @@ export default function Home() {
             </div>
           </div>
         </section>
-
         {/* ANNOUNCEMENTS */}
         <section className="bg-gray-50">
           <div className="mx-auto max-w-7xl flex flex-col items-center lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
             <h2 className="text-2xl font-bold mb-8 text-center">
-              Topdagi e'lonlar
+              To'pdagi ustalar
             </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 lg:gap-6 md:gap-4 gap-4">
               {filteredElonlar.length > 0 ? (
-                filteredElonlar.map((e) => (
-                  <MasterCard
-                    key={e.id}
-                    avatarUrl="/images/ruslan.jpg"
-                    name={e.ism}
-                    rating={4.8}
-                    experience={e.tajriba}
-                    badgeText={e.murojaatVaqti}
-                    location={e.manzil}
-                    services={
-                      Array.isArray(e.mutaxasislik)
-                        ? e.mutaxasislik
-                        : [e.mutaxasislik]
-                    }
-                    priceRange={e.narx}
-                  />
-                ))
+                filteredElonlar.map((e) => {
+                  // Debugging log for ID
+                  if (!e.id) {
+                    console.error("Missing ID for elon:", e);
+                  }
+                  return (
+                    <MasterCard
+                      key={e.id || Math.random()} // Fallback key
+                      avatarUrl="/images/ruslan.jpg"
+                      name={e.ism}
+                      rating={4.8}
+                      experience={e.tajriba}
+                      badgeText={e.murojaatVaqti}
+                      location={e.manzil}
+                      services={
+                        Array.isArray(e.mutaxasislik)
+                          ? e.mutaxasislik
+                          : [e.mutaxasislik]
+                      }
+                      priceRange={e.narx}
+                      onOrder={() => {
+                        console.log("Navigating to ElonKorish with ID:", e.id); // Debugging log
+                        navigate(`/ElonKorish/${e.id}`);
+                      }}
+                    />
+                  );
+                })
               ) : (
                 <p className="text-gray-500">Hech narsa topilmadi...</p>
               )}
-            </div>
-
-            <div className="mt-10 ml-auto">
-              <button className="text-[#009966] font-medium text-[20px] flex items-center cursor-pointer">
-                Yana ko'rish
-                <HiChevronRight className="pt-1 w-7 h-7" />
-              </button>
             </div>
           </div>
         </section>

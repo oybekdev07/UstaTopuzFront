@@ -6,6 +6,9 @@ import PersonalInformation from "./pages/profile/PersonalInformation";
 import Elons from "./pages/profile/Elons";
 import FavoriteAds from "./pages/profile/FavoriteAds";
 import Tariffs from "./pages/profile/Tariffs";
+import ElonKorish from "./ElonKorish";
+import Signup from "./pages/Signup";
+import Login from "./pages/Login";
 
 function App() {
   const routes = createBrowserRouter([
@@ -36,6 +39,18 @@ function App() {
         {
           path: "/tariffs",
           element: <Tariffs />,
+        },
+        {
+          path: "/ElonKorish/:id",
+          element: <ElonKorish />,
+        },
+        {
+          path: "/signup",
+          element: <Signup />,
+        },
+        {
+          path: "/login",
+          element: <Login />,
         },
       ],
     },
