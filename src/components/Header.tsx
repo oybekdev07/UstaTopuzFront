@@ -1,14 +1,17 @@
+// components/Header.tsx
 import { useRef, useState } from "react";
 import { CgProfile } from "react-icons/cg";
 import { GiWorld } from "react-icons/gi";
 import { HiChevronDown } from "react-icons/hi";
 import { IoMdAdd } from "react-icons/io";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 function Header() {
   const modalRef = useRef<HTMLDialogElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [selected, setSelected] = useState("uz");
+  const { currentUser } = useAuth();
 
   const languages = [
     { label: "uz", value: "uz" },
@@ -114,20 +117,44 @@ function Header() {
             </div>
           </span>
 
-          <Link
-            to="/elonjoylash"
-            className="hidden cursor-pointer py-2 px-[20px] lg:flex md:flex items-center gap-5 border-[2px] border-[#009966] rounded-[10px] text-[#009966] text-[14px]"
-          >
-            E'lon joylash <IoMdAdd className="text-[20px]" />
-          </Link>
+          {currentUser ? (
+            <>
+              <Link
+                to="/elonjoylash"
+                className="hidden cursor-pointer py-2 px-[20px] lg:flex md:flex items-center gap-5 border-[2px] border-[#009966] rounded-[10px] text-[#009966] text-[14px]"
+              >
+                E'lon joylash <IoMdAdd className="text-[20px]" />
+              </Link>
 
-          <Link
-            to="/personalInformation"
-            className="hidden lg:flex md:flex flex-col items-center gap-1 cursor-pointer"
-          >
-            <CgProfile className="w-6 h-6 text-[#0F172B]" />
-            <p className="text-[14px] text-[#0F172B] font-medium">Profil</p>
-          </Link>
+              <div className="relative group">
+                <Link
+                  to="/personalInformation"
+                  className="hidden lg:flex md:flex flex-col items-center gap-1 cursor-pointer"
+                >
+                  <CgProfile className="w-6 h-6 text-[#0F172B]" />
+                  <p className="text-[14px] text-[#0F172B] font-medium">
+                    Profil
+                  </p>
+                </Link>
+              </div>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="hidden cursor-pointer py-2 px-[20px] lg:flex md:flex items-center gap-2 border-[2px] border-[#009966] rounded-[10px] text-[#009966] text-[14px]"
+              >
+                Kirish
+              </Link>
+
+              <Link
+                to="/signup"
+                className="hidden cursor-pointer py-2 px-[20px] lg:flex md:flex items-center gap-2 bg-[#009966] rounded-[10px] text-white text-[14px]"
+              >
+                Ro'yxatdan o'tish
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </div>

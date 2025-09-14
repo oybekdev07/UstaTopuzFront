@@ -1,5 +1,8 @@
+// pages/Login.tsx
 import React, { useState } from "react";
 import { Eye, EyeOff, Mail, User, Lock, LogIn } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate, Link } from "react-router-dom";
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -13,6 +16,11 @@ const Login = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const { signup, login } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -22,14 +30,40 @@ const Login = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form data submitted:", formData);
-    // Bu yerda formani yuborish logikasi bo'ladi
+    setError("");
+    setLoading(true);
+
+    if (!isLogin && formData.password !== formData.confirmPassword) {
+      setError("Parollar mos kelmadi");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      if (isLogin) {
+        await login(formData.email, formData.password);
+        navigate("/");
+      } else {
+        await signup(
+          formData.email,
+          formData.password,
+          formData.firstName,
+          formData.lastName
+        );
+        navigate("/");
+      }
+    } catch (error: any) {
+      setError(error.message);
+    }
+
+    setLoading(false);
   };
 
   const toggleFormMode = () => {
     setIsLogin(!isLogin);
+    setError("");
   };
 
   return (
@@ -53,6 +87,12 @@ const Login = () => {
                 : "Xizmatimizdan foydalanish uchun ro'yxatdan o'ting"}
             </p>
           </div>
+
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {!isLogin && (
@@ -251,10 +291,15 @@ const Login = () => {
             )}
 
             <button
+              disabled={loading}
               type="submit"
-              className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition font-medium"
+              className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition font-medium disabled:opacity-50"
             >
-              {isLogin ? "Tizimga kirish" : "Ro'yxatdan o'tish"}
+              {loading
+                ? "Yuklanmoqda..."
+                : isLogin
+                ? "Tizimga kirish"
+                : "Ro'yxatdan o'tish"}
             </button>
           </form>
 

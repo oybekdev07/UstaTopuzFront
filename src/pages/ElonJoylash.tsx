@@ -14,6 +14,7 @@ import { PiSecurityCameraDuotone } from "react-icons/pi";
 import { TbCategoryPlus } from "react-icons/tb";
 import { addDoc, collection } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { useAuth } from "../context/AuthContext";
 
 type Kategoriya = {
   icon: React.ComponentType<{ className?: string }>;
@@ -32,10 +33,9 @@ const kategoriyalar: Kategoriya[] = [
 ];
 
 function ElonJoylash() {
+  const { currentUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Kategoriya | null>(null);
-
-  // Form state-lar
   const [manzil, setManzil] = useState("");
   const [ism, setIsm] = useState("");
   const [murojaatVaqti, setMurojaatVaqti] = useState("");
@@ -60,6 +60,10 @@ function ElonJoylash() {
   };
 
   const handleSubmit = async () => {
+    if (!currentUser) {
+      alert("E'lon joylash uchun tizimga kiring!");
+      return;
+    }
     try {
       await addDoc(collection(db, "ustalar"), {
         manzil,
@@ -75,9 +79,10 @@ function ElonJoylash() {
         telegram,
         fayl_soni: files?.length || 0,
         createdAt: new Date(),
+        uid: currentUser.uid, // Add user ID to filter announcements
       });
       alert("E’lon muvaffaqiyatli joylandi ✅");
-      // inputlarni tozalash
+      // Reset form
       setManzil("");
       setIsm("");
       setMurojaatVaqti("");
@@ -139,8 +144,6 @@ function ElonJoylash() {
                 placeholder="Masalan, 24/7"
               />
             </fieldset>
-
-            {/* Kategoriya */}
             <span className="flex items-end gap-4">
               <fieldset className="fieldset">
                 <legend className="fieldset-legend">
@@ -164,7 +167,6 @@ function ElonJoylash() {
                       </span>
                     )}
                   </button>
-
                   {open && (
                     <div className="absolute mt-1 w-full bg-white border border-gray-300 rounded shadow z-10 max-h-60 overflow-auto">
                       {kategoriyalar.map((kategoriya, idx) => {
@@ -225,7 +227,6 @@ function ElonJoylash() {
               />
             </fieldset>
           </div>
-
           <fieldset className="fieldset">
             <legend className="fieldset-legend">Tajribangiz</legend>
             <input
@@ -236,7 +237,6 @@ function ElonJoylash() {
               placeholder="Masalan, 7 yil"
             />
           </fieldset>
-
           <div className="flex items-center md:gap-[30px] mt-6">
             <fieldset className="fieldset">
               <legend className="fieldset-legend">
@@ -268,8 +268,6 @@ function ElonJoylash() {
             </div>
           </div>
         </div>
-
-        {/* Bog'lanish */}
         <h2 className="text-[#0F172B] text-[20px] mb-[30px] flex items-center gap-2">
           <MdOutlineContactPhone />
           <span className="font-medium text-[#0F172B]">
@@ -285,7 +283,7 @@ function ElonJoylash() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="input"
-              placeholder="+998 _ _  _ _ _  _ _  _ _"
+              placeholder="+998 _ _ _ _ _ _ _ _ _"
             />
           </fieldset>
           <fieldset className="fieldset p-0">

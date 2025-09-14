@@ -36,33 +36,35 @@ function Footer() {
             <div className="flex flex-col gap-[15px]">
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
+                to="/BizHaqimizda"
               >
                 Biz haqimizda
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
+                to="/ElonBeruvchilargaBagishlangan"
               >
                 E’lon beruvchilarga bag’ishlangan
               </Link>
-              <Link
+              <a
+                href="https://t.me/nazarov_mk"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
-              >
-                O’zbekiston mobile yangiliklari
-              </Link>
-              <Link
-                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
               >
                 Ustatop.uz adminiga yozish
+              </a>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/QollabQuvvatlash"
+              >
+                Qollab Quvvatlash
               </Link>
             </div>
             <div className="flex flex-col gap-[15px]">
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
+                to="/personalInformation"
               >
                 Shaxsiy hisob
               </Link>
@@ -74,9 +76,15 @@ function Footer() {
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
-                to="/"
+                to="/ElonJoylashtirishQoidalari"
               >
                 E’lon joylashtirish qoidalari
+              </Link>
+              <Link
+                className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
+                to="/HamkorlikUchun"
+              >
+                Hamkorlik Uchun
               </Link>
             </div>
           </div>

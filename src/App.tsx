@@ -1,3 +1,4 @@
+// App.js
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from "./layout/MainLayout";
 import Home from "./pages/Home";
@@ -9,6 +10,13 @@ import Tariffs from "./pages/profile/Tariffs";
 import ElonKorish from "./ElonKorish";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import BizHaqimizda from "./pages/footerAbout/BizHaqimizda";
+import ElonBeruvchilargaBagishlangan from "./pages/footerAbout/ElonBeruvchilargaBagishlangan";
+import ElonjoylashtirishQoidalari from "./pages/footerAbout/ElonjoylashtirishQoidalari";
+import HamkorlikUchun from "./pages/footerAbout/HamkorlikUchun";
+import QollabQuvvatlash from "./pages/footerAbout/QollabQuvvatlash";
 
 function App() {
   const routes = createBrowserRouter([
@@ -22,27 +30,67 @@ function App() {
         },
         {
           path: "/elonjoylash",
-          element: <ElonJoylash />,
+          element: (
+            <ProtectedRoute>
+              <ElonJoylash />
+            </ProtectedRoute>
+          ),
         },
         {
           path: "/personalInformation",
-          element: <PersonalInformation />,
+          element: (
+            <ProtectedRoute>
+              <PersonalInformation />
+            </ProtectedRoute>
+          ),
         },
         {
           path: "/elons",
-          element: <Elons />,
+          element: (
+            <ProtectedRoute>
+              <Elons />
+            </ProtectedRoute>
+          ),
         },
         {
           path: "/favorites",
-          element: <FavoriteAds />,
+          element: (
+            <ProtectedRoute>
+              <FavoriteAds />
+            </ProtectedRoute>
+          ),
         },
         {
           path: "/tariffs",
-          element: <Tariffs />,
+          element: (
+            <ProtectedRoute>
+              <Tariffs />
+            </ProtectedRoute>
+          ),
         },
         {
           path: "/ElonKorish/:id",
           element: <ElonKorish />,
+        },
+        {
+          path: "/BizHaqimizda",
+          element: <BizHaqimizda />,
+        },
+        {
+          path: "/ElonBeruvchilargaBagishlangan",
+          element: <ElonBeruvchilargaBagishlangan />,
+        },
+        {
+          path: "/ElonJoylashtirishQoidalari",
+          element: <ElonjoylashtirishQoidalari />,
+        },
+        {
+          path: "/HamkorlikUchun",
+          element: <HamkorlikUchun />,
+        },
+        {
+          path: "/QollabQuvvatlash",
+          element: <QollabQuvvatlash />,
         },
         {
           path: "/signup",
@@ -55,7 +103,12 @@ function App() {
       ],
     },
   ]);
-  return <RouterProvider router={routes} />;
+
+  return (
+    <AuthProvider>
+      <RouterProvider router={routes} />
+    </AuthProvider>
+  );
 }
 
 export default App;

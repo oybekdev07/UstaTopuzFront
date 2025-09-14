@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, Mail, User, Lock } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useNavigate, Link } from "react-router-dom";
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -12,6 +14,11 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const { signup } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -21,10 +28,34 @@ const Signup = () => {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form data submitted:", formData);
-    // Bu yerda formani yuborish logikasi bo'ladi
+    setError("");
+
+    // Validatsiya
+    if (formData.password !== formData.confirmPassword) {
+      return setError("Parollar mos kelmadi");
+    }
+
+    if (!formData.agreeToTerms) {
+      return setError("Shartlar va sharoitlarga rozilik bildirishingiz kerak");
+    }
+
+    setLoading(true);
+
+    try {
+      await signup(
+        formData.email,
+        formData.password,
+        formData.firstName,
+        formData.lastName
+      );
+      navigate("/");
+    } catch (error: any) {
+      setError(error.message);
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -39,6 +70,12 @@ const Signup = () => {
               Xizmatimizdan foydalanish uchun ro'yxatdan o'ting
             </p>
           </div>
+
+          {error && (
+            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
@@ -208,22 +245,23 @@ const Signup = () => {
             </div>
 
             <button
+              disabled={loading}
               type="submit"
-              className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition font-medium"
+              className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition font-medium disabled:opacity-50"
             >
-              Ro'yxatdan o'tish
+              {loading ? "Yuklanmoqda..." : "Ro'yxatdan o'tish"}
             </button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-gray-600">
               Allaqachon hisobingiz bormi?{" "}
-              <a
-                href="#"
+              <Link
+                to="/login"
                 className="font-medium text-indigo-600 hover:text-indigo-500"
               >
                 Tizimga kirish
-              </a>
+              </Link>
             </p>
           </div>
         </div>

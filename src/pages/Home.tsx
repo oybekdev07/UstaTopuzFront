@@ -351,6 +351,7 @@ export default function Home() {
                           : [e.mutaxasislik]
                       }
                       priceRange={e.narx}
+                      phone={e.phone}
                       onOrder={() => {
                         console.log("Navigating to ElonKorish with ID:", e.id); // Debugging log
                         navigate(`/ElonKorish/${e.id}`);
