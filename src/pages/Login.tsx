@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff, Mail, User, Lock, LogIn } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [isLogin, setIsLogin] = useState(true);

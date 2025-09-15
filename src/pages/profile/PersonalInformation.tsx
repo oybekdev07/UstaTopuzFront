@@ -70,13 +70,7 @@ function PersonalInformation() {
       <div className="max-w-[1250px] mx-auto flex flex-col lg:flex-row gap-8">
         {/* Sidebar */}
         <div className="w-full lg:w-[320px]">
-          <ProfileSidebar
-            firstName={formData.firstName}
-            lastName={formData.lastName}
-            avatar={formData.avatar}
-            phone={formData.phone}
-            userId={userId}
-          />
+          <ProfileSidebar />
         </div>
 
         {/* Forma */}

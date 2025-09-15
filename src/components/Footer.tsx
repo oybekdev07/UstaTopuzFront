@@ -3,9 +3,32 @@ import { CgProfile } from "react-icons/cg";
 import { FaFacebook, FaInstagram, FaTelegram } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 function Footer() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleCategoryClick = () => {
+    if (location.pathname === "/") {
+      // If we're already on the home page, scroll to categories
+      const categoriesSection = document.getElementById("categories");
+      if (categoriesSection) {
+        categoriesSection.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      // If we're on another page, navigate to home and then scroll to categories
+      navigate("/");
+      // Use a small timeout to ensure the home page has loaded before scrolling
+      setTimeout(() => {
+        const categoriesSection = document.getElementById("categories");
+        if (categoriesSection) {
+          categoriesSection.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 100);
+    }
+  };
+
   return (
     <>
       <div className="shadow-inner shadow-gray-300 overflow-x-hidden">
@@ -20,10 +43,10 @@ function Footer() {
             <fieldset className="fieldset">
               <legend className="fieldset-legend">Til</legend>
               <select
-                defaultValue="O’zbek"
+                defaultValue="O'zbek"
                 className="select lg:max-w-[250px] md:max-w-[250px] max-w-[400px] h-[40px] bg-transparent"
               >
-                <option>O’zbek</option>
+                <option>O'zbek</option>
                 <option>Rus</option>
                 <option>English</option>
               </select>
@@ -44,7 +67,7 @@ function Footer() {
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
                 to="/ElonBeruvchilargaBagishlangan"
               >
-                E’lon beruvchilarga bag’ishlangan
+                E'lon beruvchilarga bag'ishlangan
               </Link>
               <a
                 href="https://t.me/nazarov_mk"
@@ -72,13 +95,13 @@ function Footer() {
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
                 to="/elonjoylash"
               >
-                E’lon joylashtirish
+                E'lon joylashtirish
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
                 to="/ElonJoylashtirishQoidalari"
               >
-                E’lon joylashtirish qoidalari
+                E'lon joylashtirish qoidalari
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-[12px] lg:text-[14px] md:text-[13px]"
@@ -99,13 +122,16 @@ function Footer() {
             <AiFillHome className="w-[30px] h-[30px] text-[#444950]" />
             <p>Home</p>
           </Link>
-          <Link to="/#categories" className="flex flex-col items-center gap-2">
+          <button
+            onClick={handleCategoryClick}
+            className="flex flex-col items-center gap-2"
+          >
             <RxHamburgerMenu className="w-[30px] h-[30px] text-[#444950]" />
             <p>Kategoriya</p>
-          </Link>
+          </button>
           <Link to="/elonjoylash" className="flex flex-col items-center gap-2">
             <IoIosAddCircle className="w-[30px] h-[30px] text-[#444950]" />
-            <p>E’lon joylash</p>
+            <p>E'lon joylash</p>
           </Link>
           <Link
             to="/personalInformation"
