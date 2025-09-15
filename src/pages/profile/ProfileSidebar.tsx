@@ -8,26 +8,15 @@ import { storage, db } from "../../firebase/config";
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, updateDoc } from "firebase/firestore";
 
-interface ProfileSidebarProps {
-  firstName?: string;
-  lastName?: string;
-  avatar?: string;
-  phone?: string;
-  userId?: string | null;
-}
-
-const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
-  firstName,
-  lastName,
-  avatar,
-  phone,
-  userId,
-}) => {
+const ProfileSidebar: React.FC = () => {
   const location = useLocation();
-  const { logout } = useAuth();
+  const { userData, logout } = useAuth();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(
+    userData?.avatar || "/default-avatar.png"
+  );
 
   const handleLogout = async () => {
     try {
@@ -37,24 +26,22 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
     }
   };
 
-  // Avatar tanlash va yuklash
   const handleAvatarClick = () => {
     fileInputRef.current?.click();
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!userId || !e.target.files?.[0]) return;
+    if (!userData?.uid || !e.target.files?.[0]) return;
     const file = e.target.files[0];
     setUploading(true);
 
     try {
-      const storageRef = ref(storage, `avatars/${userId}`);
+      const storageRef = ref(storage, `avatars/${userData.uid}`);
       await uploadBytes(storageRef, file);
       const downloadURL = await getDownloadURL(storageRef);
 
-      await updateDoc(doc(db, "users", userId), { avatar: downloadURL });
-
-      window.location.reload();
+      await updateDoc(doc(db, "users", userData.uid), { avatar: downloadURL });
+      setAvatarUrl(downloadURL);
     } catch (error) {
       console.error("Avatar yuklashda xatolik:", error);
     } finally {
@@ -66,19 +53,16 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
     {
       label: "Shaxsiy maʼlumotlar",
       icon: <TfiUser />,
-      to: "/PersonalInformation",
+      to: "/personalInformation",
     },
     { label: "Eʼlonlarim", icon: <TfiClipboard />, to: "/elons" },
     { label: "Sevimli eʼlonlar", icon: <FiHeart />, to: "/favorites" },
     { label: "Taʼriflar", icon: <TfiCreditCard />, to: "/tariffs" },
     { label: "Reyting", icon: <RiMedalLine />, to: "/rating" },
-    {
-      label: "Chiqish",
-      icon: <RiLogoutCircleRLine />,
-      to: "",
-      onClick: handleLogout,
-    },
+    { label: "Chiqish", icon: <RiLogoutCircleRLine />, onClick: handleLogout },
   ];
+
+  const getIsActive = (itemTo?: string) => location.pathname === itemTo;
 
   return (
     <div className="w-full lg:w-[320px] lg:rounded-2xl overflow-hidden border border-[#AAB2BD] shadow">
@@ -86,7 +70,7 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
       <div className="bg-gradient-to-r from-[#009966] to-[#66cc99] h-28 relative flex justify-center items-center rounded-b-[20px]">
         <div className="absolute bottom-[-40px] flex flex-col items-center">
           <img
-            src={avatar || "/default-avatar.png"}
+            src={avatarUrl}
             alt="Avatar"
             onClick={handleAvatarClick}
             className="w-20 h-20 rounded-full border-4 border-white object-cover cursor-pointer hover:opacity-80 transition"
@@ -106,71 +90,40 @@ const ProfileSidebar: React.FC<ProfileSidebarProps> = ({
 
       {/* Content */}
       <div className="mt-12 pb-6">
-        <span className="flex flex-col items-center">
+        {/* Name va phone har doim ko‘rinadi */}
+        <div className="flex flex-col items-center mb-4">
           <h2 className="text-center text-lg font-semibold text-[#0F172B]">
-            {firstName || ""} {lastName || ""}
+            {userData?.firstName || ""} {userData?.lastName || ""}
           </h2>
-          {phone && (
+          {userData?.phone && (
             <p className="text-[18px] text-gray-600 mt-1 font-semibold">
-              {phone}
+              {userData.phone}
             </p>
           )}
-        </span>
+        </div>
 
-        <div className="mt-6 flex flex-col divide-y divide-gray-200">
+        {/* Menu */}
+        <div className="flex flex-col divide-y divide-gray-200">
           {menuItems.map((item) => {
-            // ✅ Active bo'lish sharti: location.pathname menu yo'liga teng bo‘lsa
-            const isActive =
-              location.pathname === item.to ||
-              (location.pathname === "/profile" &&
-                item.to === "/PersonalInformation");
-
+            const Wrapper: React.ElementType = item.to ? Link : "button";
             return (
-              <MenuItem
+              <Wrapper
                 key={item.label}
-                label={item.label}
-                icon={item.icon}
-                to={item.to}
-                active={isActive}
-                onClick={item.onClick}
-              />
+                {...(item.to ? { to: item.to } : { onClick: item.onClick })}
+                className={`flex items-center gap-3 px-4 py-3 w-full text-sm font-medium transition-colors ${
+                  getIsActive(item.to)
+                    ? "bg-[#E6F4F1] text-[#009966]"
+                    : "text-[#0F172B] hover:bg-gray-50"
+                }`}
+              >
+                <span className="text-lg">{item.icon}</span>
+                <span>{item.label}</span>
+              </Wrapper>
             );
           })}
         </div>
       </div>
     </div>
-  );
-};
-
-interface MenuItemProps {
-  label: string;
-  icon: React.ReactNode;
-  active?: boolean;
-  to?: string;
-  onClick?: () => void;
-}
-
-const MenuItem: React.FC<MenuItemProps> = ({
-  label,
-  icon,
-  active,
-  to,
-  onClick,
-}) => {
-  const Wrapper: React.ElementType = to ? Link : "button";
-
-  return (
-    <Wrapper
-      {...(to ? { to } : { onClick })}
-      className={`flex items-center gap-3 px-4 py-3 w-full text-sm font-medium transition-colors ${
-        active
-          ? "bg-[#E6F4F1] text-[#009966]"
-          : "text-[#0F172B] hover:bg-gray-50"
-      }`}
-    >
-      <span className="text-lg">{icon}</span>
-      <span>{label}</span>
-    </Wrapper>
   );
 };
 

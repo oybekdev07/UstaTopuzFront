@@ -1,4 +1,3 @@
-// context/AuthContext.tsx
 import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   User,
@@ -9,10 +8,21 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { auth, db } from "../firebase/config";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc } from "firebase/firestore";
+
+interface UserData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  avatar?: string;
+  uid: string;
+  [key: string]: any;
+}
 
 interface AuthContextType {
   currentUser: User | null;
+  userData: UserData | null;
   signup: (
     email: string,
     password: string,
@@ -32,6 +42,7 @@ export function useAuth() {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
   async function signup(
@@ -40,7 +51,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     firstName: string,
     lastName: string
   ) {
-    // 1. Foydalanuvchini yaratish
     const userCredential = await createUserWithEmailAndPassword(
       auth,
       email,
@@ -48,19 +58,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
     const user = userCredential.user;
 
-    // 2. Profil ma'lumotlarini yangilash
     await updateProfile(user, {
       displayName: `${firstName} ${lastName}`,
     });
 
-    // 3. Firestore'ga qo'shimcha ma'lumotlarni saqlash
-    await setDoc(doc(db, "users", user.uid), {
+    const userObj: UserData = {
       firstName,
       lastName,
       email,
-      createdAt: new Date(),
       uid: user.uid,
-    });
+      createdAt: new Date(),
+    };
+
+    await setDoc(doc(db, "users", user.uid), userObj);
+
+    setUserData(userObj);
+    setCurrentUser(user);
 
     return userCredential;
   }
@@ -69,29 +82,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return signInWithEmailAndPassword(auth, email, password);
   }
 
-  function logout() {
-    return signOut(auth);
+  async function logout() {
+    await signOut(auth);
+    setCurrentUser(null);
+    setUserData(null);
   }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
+      if (user) {
+        const docRef = doc(db, "users", user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setUserData(docSnap.data() as UserData);
+        }
+      } else {
+        setUserData(null);
+      }
       setLoading(false);
     });
 
     return unsubscribe;
   }, []);
 
-  const value = {
-    currentUser,
-    signup,
-    login,
-    logout,
-    loading,
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider
+      value={{ currentUser, userData, signup, login, logout, loading }}
+    >
       {!loading && children}
     </AuthContext.Provider>
   );
