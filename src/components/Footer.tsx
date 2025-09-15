@@ -99,7 +99,7 @@ function Footer() {
             <AiFillHome className="w-[30px] h-[30px] text-[#444950]" />
             <p>Home</p>
           </Link>
-          <Link to="/" className="flex flex-col items-center gap-2">
+          <Link to="/#categories" className="flex flex-col items-center gap-2">
             <RxHamburgerMenu className="w-[30px] h-[30px] text-[#444950]" />
             <p>Kategoriya</p>
           </Link>
@@ -107,7 +107,10 @@ function Footer() {
             <IoIosAddCircle className="w-[30px] h-[30px] text-[#444950]" />
             <p>E’lon joylash</p>
           </Link>
-          <Link to="/profil" className="flex flex-col items-center gap-2">
+          <Link
+            to="/personalInformation"
+            className="flex flex-col items-center gap-2"
+          >
             <CgProfile className="w-[30px] h-[30px] text-[#444950]" />
             <p>Profil</p>
           </Link>

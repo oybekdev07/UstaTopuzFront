@@ -299,7 +299,7 @@ export default function Home() {
           </div>
         </section>
         {/* CATEGORIES */}
-        <section className="bg-gray-50">
+        <section id="categories" className="bg-gray-50">
           <div className="mx-auto max-w-7xl lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
             <div className="text-center">
               <h2 className="text-2xl font-bold mb-10">

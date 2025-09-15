@@ -54,9 +54,7 @@ function ElonJoylash() {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      setFiles(e.target.files);
-    }
+    if (e.target.files) setFiles(e.target.files);
   };
 
   const handleSubmit = async () => {
@@ -79,10 +77,9 @@ function ElonJoylash() {
         telegram,
         fayl_soni: files?.length || 0,
         createdAt: new Date(),
-        uid: currentUser.uid, // Add user ID to filter announcements
+        uid: currentUser.uid,
       });
       alert("E’lon muvaffaqiyatli joylandi ✅");
-      // Reset form
       setManzil("");
       setIsm("");
       setMurojaatVaqti("");
@@ -102,25 +99,27 @@ function ElonJoylash() {
   };
 
   return (
-    <div className="max-w-[1170px] mx-auto md:px-5 py-10">
-      <h2 className="font-medium text-[24px] text-[#0F172B] justify-center mb-[30px] flex items-center gap-2">
+    <div className="max-w-[1170px] mx-auto px-4 py-10">
+      <h2 className="font-medium text-2xl text-[#0F172B] justify-center mb-8 flex items-center gap-2">
         <MdCampaign />
         E’lon joylash
       </h2>
-      <div className="bg-[#F8F9FA] rounded-[20px] border border-[#AAB2BD] md:px-10 md:py-[50px]">
-        <h2 className="text-[#0F172B] text-[20px] mb-5 flex items-center gap-2">
+      <div className="bg-[#F8F9FA] rounded-2xl border border-[#AAB2BD] p-5 md:px-10 md:py-12">
+        <h2 className="text-[#0F172B] text-xl mb-5 flex items-center gap-2">
           <MdOutlineManageAccounts />
           <span className="font-medium">Sizning</span> ma’lumotlaringiz
         </h2>
-        <div className="mb-[30px]">
-          <div className="grid md:grid-cols-2 grid-cols-1 gap-4">
+
+        {/* Asosiy form */}
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <fieldset className="fieldset">
               <legend className="fieldset-legend">Manzilingiz</legend>
               <input
                 type="text"
                 value={manzil}
                 onChange={(e) => setManzil(e.target.value)}
-                className="input w-[500px]"
+                className="input w-full max-w-[500px]"
                 placeholder="Masalan, Xorazm viloyati Urganch shahar"
               />
             </fieldset>
@@ -130,7 +129,7 @@ function ElonJoylash() {
                 type="text"
                 value={ism}
                 onChange={(e) => setIsm(e.target.value)}
-                className="input w-[500px]"
+                className="input w-full max-w-[500px]"
                 placeholder="Ism, Familiya"
               />
             </fieldset>
@@ -140,16 +139,17 @@ function ElonJoylash() {
                 type="text"
                 value={murojaatVaqti}
                 onChange={(e) => setMurojaatVaqti(e.target.value)}
-                className="input w-[500px]"
+                className="input w-full max-w-[500px]"
                 placeholder="Masalan, 24/7"
               />
             </fieldset>
-            <span className="flex items-end gap-4">
-              <fieldset className="fieldset">
+
+            <div className="flex flex-col md:flex-row items-start gap-4">
+              <fieldset className="fieldset w-full md:w-1/2">
                 <legend className="fieldset-legend">
                   Kategoriyalar (bitta tanlashingiz mumkin)
                 </legend>
-                <div className="relative w-[250px]">
+                <div className="relative">
                   <button
                     type="button"
                     onClick={() => setOpen(!open)}
@@ -193,7 +193,7 @@ function ElonJoylash() {
                   )}
                 </div>
               </fieldset>
-              <fieldset className="fieldset">
+              <fieldset className="fieldset w-full md:w-1/2">
                 <legend className="fieldset-legend">
                   Mutaxasislik (bir nechta yozishingiz mumkin)
                 </legend>
@@ -201,18 +201,19 @@ function ElonJoylash() {
                   type="text"
                   value={mutaxasislik}
                   onChange={(e) => setMutaxasislik(e.target.value)}
-                  className="input w-[250px]"
+                  className="input w-full"
                   placeholder="Masalan, Elektrik, Santexnik"
                 />
               </fieldset>
-            </span>
+            </div>
+
             <fieldset className="fieldset">
               <legend className="fieldset-legend">Xizmat narxi</legend>
               <input
                 type="text"
                 value={narx}
                 onChange={(e) => setNarx(e.target.value)}
-                className="input w-[500px]"
+                className="input w-full max-w-[500px]"
                 placeholder="Masalan, 100 000 so’m"
               />
             </fieldset>
@@ -222,35 +223,38 @@ function ElonJoylash() {
                 type="text"
                 value={yosh}
                 onChange={(e) => setYosh(e.target.value)}
-                className="input w-[500px]"
+                className="input w-full max-w-[500px]"
                 placeholder="Masalan, 21"
               />
             </fieldset>
           </div>
+
           <fieldset className="fieldset">
             <legend className="fieldset-legend">Tajribangiz</legend>
             <input
               type="text"
               value={tajriba}
               onChange={(e) => setTajriba(e.target.value)}
-              className="input w-[500px]"
+              className="input w-full max-w-[500px]"
               placeholder="Masalan, 7 yil"
             />
           </fieldset>
-          <div className="flex items-center md:gap-[30px] mt-6">
-            <fieldset className="fieldset">
+
+          <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
+            <fieldset className="fieldset w-full md:w-auto">
               <legend className="fieldset-legend">
                 Qo’shimcha ma’lumotlar
               </legend>
               <textarea
-                className="textarea h-24 w-[500px]"
+                className="textarea h-24 w-full md:w-[500px]"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Bio"
               ></textarea>
             </fieldset>
+
             <div className="flex items-center gap-4">
-              <label className="w-[100px] h-[100px] mt-8 border-2 border-dashed border-gray-300 rounded-md flex items-center justify-center cursor-pointer hover:border-emerald-500">
+              <label className="w-[100px] h-[100px] border-2 border-dashed border-gray-300 rounded-md flex items-center justify-center cursor-pointer hover:border-emerald-500">
                 <input
                   type="file"
                   className="hidden"
@@ -268,25 +272,27 @@ function ElonJoylash() {
             </div>
           </div>
         </div>
-        <h2 className="text-[#0F172B] text-[20px] mb-[30px] flex items-center gap-2">
+
+        <h2 className="text-[#0F172B] text-xl mt-8 mb-6 flex items-center gap-2">
           <MdOutlineContactPhone />
           <span className="font-medium text-[#0F172B]">
             Bog’lanish uchun
           </span>{" "}
           ma’lumotlar
         </h2>
-        <div className="grid grid-cols-3 items-center gap-[30px]">
-          <fieldset className="fieldset p-0">
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <fieldset className="fieldset">
             <legend className="fieldset-legend">Telefon raqami</legend>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="input"
+              className="input w-full"
               placeholder="+998 _ _ _ _ _ _ _ _ _"
             />
           </fieldset>
-          <fieldset className="fieldset p-0">
+          <fieldset className="fieldset">
             <legend className="fieldset-legend">
               Telegram foydalnuvchi nomi
             </legend>
@@ -294,25 +300,26 @@ function ElonJoylash() {
               type="text"
               value={telegram}
               onChange={(e) => setTelegram(e.target.value)}
-              className="input"
+              className="input w-full"
               placeholder="Masalan, @Nazarov08"
             />
           </fieldset>
+
           <div className="flex flex-col">
-            <span className="flex items-center gap-2 mb-2">
+            <label className="flex items-center gap-2 mb-3">
               <input
                 type="checkbox"
                 defaultChecked
                 className="checkbox checkbox-success w-5 h-5"
               />
-              <h3 className="text-[#0F172B] text-[14px] font-medium">
+              <h3 className="text-[#0F172B] text-sm font-medium">
                 Men e’lon berish qoidalariga{" "}
                 <span className="text-[#009966] font-bold">roziman.</span>
               </h3>
-            </span>
+            </label>
             <button
               onClick={handleSubmit}
-              className="h-[40px] px-[90px] rounded-[5px] bg-[#009966] text-[#FFFFFF] font-medium text-[14px] cursor-pointer"
+              className="h-[40px] md:w-auto w-full rounded-[5px] bg-[#009966] text-[#FFFFFF] font-medium text-sm cursor-pointer"
             >
               E’lonni Joylash
             </button>
