@@ -35,8 +35,21 @@ function Footer() {
           <div className="w-full lg:w-1/2 px-4 sm:px-0 md:px-0 lg:px-0">
             {/* Social Media Icons */}
             <span className="flex items-center gap-[30px] mb-5">
-              <FaInstagram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
-              <FaTelegram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+              <a
+                href="https://www.instagram.com/ustatop.org.uz/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaInstagram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+              </a>
+              <a
+                href="https://t.me/+LKiM3Q-46xg5NTMy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaTelegram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
+              </a>
+
               <FaFacebook className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />
             </span>
 
