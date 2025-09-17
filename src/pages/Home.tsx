@@ -103,7 +103,7 @@ export const Category: FC<CategoryProps> = ({
 /* MASTER CARD */
 interface MasterCardProps {
   avatarUrl: string;
-  name: string;
+  name: string | JSX.Element;
   rating: number;
   experience: number;
   badgeText?: string;
@@ -137,7 +137,7 @@ export const MasterCard: FC<MasterCardProps> = ({
   return (
     <div className="border border-gray-300 rounded-xl p-4 sm:p-6 relative bg-white w-full max-w-md mx-auto sm:max-w-full cursor-pointer">
       {/* ACTION BUTTONS */}
-      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex space-x-2">
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col gap-3 space-x-2">
         <button className="w-8 h-8 sm:w-10 sm:h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
           <a href={`tel:${phone}`}>
             <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -163,11 +163,11 @@ export const MasterCard: FC<MasterCardProps> = ({
       <div className="flex items-center space-x-3 sm:space-x-4 mb-3 sm:mb-4">
         <img
           src={avatarUrl}
-          alt={name}
+          alt={typeof name === "string" ? name : "avatar"}
           className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full object-cover"
         />
         <div className="flex-1 min-w-0">
-          <p className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+          <p className="text-base sm:text-lg font-semibold text-gray-900 whitespace-pre-line">
             {name}
           </p>
           <div className="flex items-center mt-1">
@@ -236,6 +236,20 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
 
+  // ismni 10 ta harfdan keyin bo‘lib chiqaramiz
+  const formatName = (name: string) => {
+    if (name.length > 21) {
+      return (
+        <>
+          {name.slice(0, 21)}
+          <br />
+          {name.slice(21)}
+        </>
+      );
+    }
+    return name;
+  };
+
   useEffect(() => {
     const getDocuments = async () => {
       try {
@@ -246,7 +260,7 @@ export default function Home() {
         });
         setElonlar(data);
 
-        // Har bir masterni localStorage da saqlab qo'yamiz
+        // localStorage ga saqlash
         data.forEach((master) => {
           localStorage.setItem(`master_${master.id}`, JSON.stringify(master));
         });
@@ -256,7 +270,6 @@ export default function Home() {
     };
     getDocuments();
 
-    // Agar user login bo'lgan bo'lsa favoritesni Firestore'dan olish
     const fetchUserFavorites = async () => {
       const user = auth.currentUser;
       if (!user) return;
@@ -276,7 +289,6 @@ export default function Home() {
     const user = auth.currentUser;
 
     if (!user) {
-      // Agar login qilmagan bo'lsa → login sahifaga yuboramiz
       navigate("/login");
       return;
     }
@@ -290,20 +302,17 @@ export default function Home() {
         const currentFavorites = userData.favorites || [];
 
         if (currentFavorites.includes(masterId)) {
-          // Bor bo'lsa → o'chiramiz
           await updateDoc(userRef, {
             favorites: arrayRemove(masterId),
           });
           setFavorites((prev) => prev.filter((id) => id !== masterId));
         } else {
-          // Yo'q bo'lsa → qo'shamiz
           await updateDoc(userRef, {
             favorites: arrayUnion(masterId),
           });
           setFavorites((prev) => [...prev, masterId]);
         }
       } else {
-        // User hujjati yo'q bo'lsa → yangisini yaratamiz
         await setDoc(userRef, {
           favorites: [masterId],
         });
@@ -389,6 +398,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+
         {/* CATEGORIES */}
         <section id="categories" className="bg-gray-50 py-8 lg:py-12">
           <div className="mx-auto max-w-7xl px-4">
@@ -414,6 +424,7 @@ export default function Home() {
             </div>
           </div>
         </section>
+
         {/* ANNOUNCEMENTS */}
         <section className="bg-gray-50 py-8 lg:py-12">
           <div className="mx-auto max-w-7xl px-4 flex flex-col items-center">
@@ -427,7 +438,7 @@ export default function Home() {
                     <MasterCard
                       key={e.id || Math.random()}
                       avatarUrl="/images/ruslan.jpg"
-                      name={e.ism}
+                      name={formatName(e.ism)}
                       rating={4.8}
                       experience={e.tajriba}
                       badgeText={e.murojaatVaqti}
@@ -442,10 +453,7 @@ export default function Home() {
                       masterId={e.id}
                       isFavorite={favorites.includes(e.id)}
                       onToggleFavorite={() => toggleFavorite(e.id)}
-                      onOrder={() => {
-                        console.log("Navigating to ElonKorish with ID:", e.id);
-                        navigate(`/ElonKorish/${e.id}`);
-                      }}
+                      onOrder={() => navigate(`/ElonKorish/${e.id}`)}
                     />
                   );
                 })

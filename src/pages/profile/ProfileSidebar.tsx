@@ -58,7 +58,7 @@ const ProfileSidebar: React.FC = () => {
     { label: "Eʼlonlarim", icon: <TfiClipboard />, to: "/elons" },
     { label: "Sevimli eʼlonlar", icon: <FiHeart />, to: "/favorites" },
     { label: "Taʼriflar", icon: <TfiCreditCard />, to: "/tariffs" },
-    { label: "Reyting", icon: <RiMedalLine />, to: "/rating" },
+    { label: "Reyting", icon: <RiMedalLine />, to: "/reyting" },
     { label: "Chiqish", icon: <RiLogoutCircleRLine />, onClick: handleLogout },
   ];
 
