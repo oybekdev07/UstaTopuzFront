@@ -62,6 +62,24 @@ function ElonJoylash() {
       alert("E'lon joylash uchun tizimga kiring!");
       return;
     }
+
+    if (
+      !manzil.trim() ||
+      !ism.trim() ||
+      !murojaatVaqti.trim() ||
+      !selected?.label ||
+      !mutaxasislik.trim() ||
+      !narx.trim() ||
+      !yosh.trim() ||
+      !tajriba.trim() ||
+      !bio.trim() ||
+      !phone.trim() ||
+      !telegram.trim()
+    ) {
+      alert("Iltimos, barcha maydonlarni to‘ldiring ❗");
+      return;
+    }
+
     try {
       await addDoc(collection(db, "ustalar"), {
         manzil,
@@ -80,6 +98,7 @@ function ElonJoylash() {
         uid: currentUser.uid,
       });
       alert("E’lon muvaffaqiyatli joylandi ✅");
+
       setManzil("");
       setIsm("");
       setMurojaatVaqti("");
@@ -121,6 +140,7 @@ function ElonJoylash() {
                 onChange={(e) => setManzil(e.target.value)}
                 className="input w-full max-w-[500px]"
                 placeholder="Masalan, Xorazm viloyati Urganch shahar"
+                required
               />
             </fieldset>
             <fieldset className="fieldset">
@@ -131,6 +151,7 @@ function ElonJoylash() {
                 onChange={(e) => setIsm(e.target.value)}
                 className="input w-full max-w-[500px]"
                 placeholder="Ism, Familiya"
+                required
               />
             </fieldset>
             <fieldset className="fieldset">
@@ -141,6 +162,7 @@ function ElonJoylash() {
                 onChange={(e) => setMurojaatVaqti(e.target.value)}
                 className="input w-full max-w-[500px]"
                 placeholder="Masalan, 24/7"
+                required
               />
             </fieldset>
 
@@ -183,6 +205,7 @@ function ElonJoylash() {
                               checked={selected?.label === kategoriya.label}
                               onChange={() => handleSelect(kategoriya)}
                               className="accent-blue-600"
+                              required
                             />
                             <Icon className="w-4 h-4 text-gray-600" />
                             <span>{kategoriya.label}</span>
@@ -203,6 +226,7 @@ function ElonJoylash() {
                   onChange={(e) => setMutaxasislik(e.target.value)}
                   className="input w-full"
                   placeholder="Masalan, Elektrik, Santexnik"
+                  required
                 />
               </fieldset>
             </div>
@@ -215,6 +239,7 @@ function ElonJoylash() {
                 onChange={(e) => setNarx(e.target.value)}
                 className="input w-full max-w-[500px]"
                 placeholder="Masalan, 100 000 so’m"
+                required
               />
             </fieldset>
             <fieldset className="fieldset">
@@ -225,6 +250,7 @@ function ElonJoylash() {
                 onChange={(e) => setYosh(e.target.value)}
                 className="input w-full max-w-[500px]"
                 placeholder="Masalan, 21"
+                required
               />
             </fieldset>
           </div>
@@ -237,6 +263,7 @@ function ElonJoylash() {
               onChange={(e) => setTajriba(e.target.value)}
               className="input w-full max-w-[500px]"
               placeholder="Masalan, 7 yil"
+              required
             />
           </fieldset>
 
@@ -250,6 +277,7 @@ function ElonJoylash() {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder="Bio"
+                required
               ></textarea>
             </fieldset>
 
@@ -290,6 +318,7 @@ function ElonJoylash() {
               onChange={(e) => setPhone(e.target.value)}
               className="input w-full"
               placeholder="+998 _ _ _ _ _ _ _ _ _"
+              required
             />
           </fieldset>
           <fieldset className="fieldset">
@@ -302,6 +331,7 @@ function ElonJoylash() {
               onChange={(e) => setTelegram(e.target.value)}
               className="input w-full"
               placeholder="Masalan, @Nazarov08"
+              required
             />
           </fieldset>
 
@@ -311,6 +341,7 @@ function ElonJoylash() {
                 type="checkbox"
                 defaultChecked
                 className="checkbox checkbox-success w-5 h-5"
+                required
               />
               <h3 className="text-[#0F172B] text-sm font-medium">
                 Men e’lon berish qoidalariga{" "}
