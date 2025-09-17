@@ -81,17 +81,17 @@ export const Category: FC<CategoryProps> = ({
       active ? "scale-105" : ""
     }`}
   >
-    <div className="w-[114px] h-[114px] rounded-full p-1 bg-gradient-to-br from-white to-green-600 hover:scale-110 transition-transform duration-300 ease-in-out overflow-clip">
+    <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 lg:w-28 lg:h-28 xl:w-[114px] xl:h-[114px] rounded-full p-1 bg-gradient-to-br from-white to-green-600 hover:scale-110 transition-transform duration-300 ease-in-out overflow-clip">
       <div className="w-full h-full rounded-full p-1 bg-white flex items-center justify-center">
         <img
           src={icon}
           alt={name}
-          className="object-contain w-[100px] h-[100px]"
+          className="object-contain w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 lg:w-24 lg:h-24 xl:w-[100px] xl:h-[100px]"
         />
       </div>
     </div>
     <span
-      className={`text-sm text-center font-medium ${
+      className={`text-xs sm:text-sm text-center font-medium px-1 ${
         active ? "text-green-600" : "text-gray-800"
       }`}
     >
@@ -136,16 +136,16 @@ export const MasterCard: FC<MasterCardProps> = ({
   const hasHalf = rating - fullStars >= 0.5;
 
   return (
-    <div className="border border-gray-300 rounded-xl p-6 relative bg-white w-[400px] cursor-pointer">
+    <div className="border border-gray-300 rounded-xl p-4 sm:p-6 relative bg-white w-full max-w-md mx-auto sm:max-w-full cursor-pointer">
       {/* ACTION BUTTONS */}
-      <div className="absolute top-4 right-4 flex space-x-2">
-        <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
+      <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex space-x-2">
+        <button className="w-8 h-8 sm:w-10 sm:h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
           <a href={`tel:${phone}`}>
-            <Phone className="w-5 h-5" />
+            <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
           </a>
         </button>
         <button
-          className={`w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer ${
+          className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer ${
             isFavorite ? "bg-red-100" : "bg-white border border-gray-200"
           }`}
           onClick={(e) => {
@@ -154,71 +154,73 @@ export const MasterCard: FC<MasterCardProps> = ({
           }}
         >
           <Heart
-            className={`w-5 h-5 ${
+            className={`w-4 h-4 sm:w-5 sm:h-5 ${
               isFavorite ? "text-red-500 fill-red-500" : "text-gray-400"
             }`}
           />
         </button>
       </div>
       {/* INFO */}
-      <div className="flex items-center space-x-4 mb-4">
+      <div className="flex items-center space-x-3 sm:space-x-4 mb-3 sm:mb-4">
         <img
           src={avatarUrl}
           alt={name}
-          className="w-16 h-16 rounded-full object-cover"
+          className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full object-cover"
         />
-        <div>
-          <p className="text-lg font-semibold text-gray-900">
-            {name.length > 17 ? (
-              <>
-                {name.slice(0, 17)}
-                <br />
-                {name.slice(17)}
-              </>
-            ) : (
-              name
-            )}
+        <div className="flex-1 min-w-0">
+          <p className="text-base sm:text-lg font-semibold text-gray-900 truncate">
+            {name}
           </p>
           <div className="flex items-center mt-1">
             {[...Array(fullStars)].map((_, i) => (
-              <Star key={i} className="w-4 h-4 text-yellow-400" />
+              <Star key={i} className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400" />
             ))}
-            {hasHalf && <Star className="w-4 h-4 text-yellow-400 opacity-50" />}
+            {hasHalf && (
+              <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-400 opacity-50" />
+            )}
             {[...Array(5 - fullStars - (hasHalf ? 1 : 0))].map((_, i) => (
-              <Star key={i + fullStars + 1} className="w-4 h-4 text-gray-200" />
+              <Star
+                key={i + fullStars + 1}
+                className="w-3 h-3 sm:w-4 sm:h-4 text-gray-200"
+              />
             ))}
-            <span className="text-sm text-gray-500 ml-2">
+            <span className="text-xs sm:text-sm text-gray-500 ml-2">
               ({experience} yillik tajriba)
             </span>
           </div>
         </div>
       </div>
       {badgeText && (
-        <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md mb-4">
+        <span className="inline-block bg-yellow-100 text-yellow-800 text-xs font-bold px-2 py-1 rounded-md mb-3 sm:mb-4">
           {badgeText}
         </span>
       )}
-      <div className="flex items-center text-sm text-gray-500 mb-4">
-        <MapPin className="w-4 h-4 mr-1" />
-        {location}
+      <div className="flex items-center text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">
+        <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-1" />
+        <span className="truncate">{location}</span>
       </div>
-      <div className="flex flex-wrap gap-2 mb-6">
-        {services.map((service, idx) => (
+      <div className="flex flex-wrap gap-1 sm:gap-2 mb-4 sm:mb-6">
+        {services.slice(0, 3).map((service, idx) => (
           <span
             key={idx}
-            className="bg-gray-100 text-gray-700 text-xs px-3 py-1 rounded-full"
+            className="bg-gray-100 text-gray-700 text-xs px-2 py-1 sm:px-3 sm:py-1 rounded-full truncate max-w-[120px] sm:max-w-none"
           >
             {service}
           </span>
         ))}
+        {services.length > 3 && (
+          <span className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
+            +{services.length - 3}
+          </span>
+        )}
       </div>
-      <div className="flex flex-col gap-4">
-        <p className="text-base font-semibold text-gray-900">
+      <div className="flex flex-col gap-3 sm:gap-4">
+        <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
           Xizmat narxi: {priceRange} so'm
         </p>
         <button
           onClick={onOrder}
-          className="bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-green-700 cursor-pointer"
+          className="bg-green-600 text-white text-xs sm:text-sm font-medium px-4 py-2 sm:px-6 sm:py-3 rounded-lg hover:bg-green-700 cursor-pointer"
         >
           Buyurtma Berish
         </button>
@@ -275,7 +277,7 @@ export default function Home() {
     const user = auth.currentUser;
 
     if (!user) {
-      // Agar login qilmagan bo‘lsa → login sahifaga yuboramiz
+      // Agar login qilmagan bo'lsa → login sahifaga yuboramiz
       navigate("/login");
       return;
     }
@@ -343,19 +345,19 @@ export default function Home() {
   });
 
   return (
-    <div className="bg-gradient-to-b">
+    <div className="bg-gradient-to-b min-h-screen">
       <div className="text-gray-900">
         {/* HERO */}
         <section>
-          <div className="py-[30px] lg:py-[45px] md:py-[57px] px-3.5 lg:px-4 md:px-5 grid lg:grid-cols-2 gap-8 items-center mx-auto max-w-7xl">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+          <div className="py-6 lg:py-12 px-4 grid lg:grid-cols-2 gap-6 lg:gap-8 items-center mx-auto max-w-7xl">
+            <div className="order-2 lg:order-1">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 leading-tight">
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
                   Karyerangizni
                 </span>{" "}
                 biz bilan boshlang
               </h1>
-              <p className="mb-8 text-[20px] text-[#90A4BB] max-w-[600px]">
+              <p className="mb-6 text-lg sm:text-xl text-gray-600 max-w-[600px]">
                 Karyerangizni rivojlantirish uchun eng yaxshi imkoniyat shu
                 yerda. Biz yillar davomida sizga a'lo darajadagi kadrlarni
                 yollashda yordam beradi.
@@ -369,34 +371,34 @@ export default function Home() {
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
-                <Button className="whitespace-nowrap cursor-pointer">
+                <Button className="whitespace-nowrap cursor-pointer w-full sm:w-auto mt-2 sm:mt-0">
                   <Search className="w-4 h-4 mr-2" />
                   Qidirish
                 </Button>
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex justify-center lg:justify-end order-1 lg:order-2">
               <div className="relative">
-                <div className="absolute -top-6 -right-6 w-24 h-24 bg-yellow-400 rounded-full opacity-20"></div>
-                <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-green-400 rounded-full opacity-20"></div>
+                <div className="absolute -top-4 -right-4 w-16 h-16 bg-yellow-400 rounded-full opacity-20"></div>
+                <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-green-400 rounded-full opacity-20"></div>
                 <img
                   src="/usta.png"
                   alt="Hero"
-                  className="w-[85%] h-auto rounded-2xl shadow-xl relative z-10"
+                  className="w-full max-w-md lg:max-w-full h-auto rounded-2xl shadow-xl relative z-10"
                 />
               </div>
             </div>
           </div>
         </section>
         {/* CATEGORIES */}
-        <section id="categories" className="bg-gray-50">
-          <div className="mx-auto max-w-7xl lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
+        <section id="categories" className="bg-gray-50 py-8 lg:py-12">
+          <div className="mx-auto max-w-7xl px-4">
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-10">
+              <h2 className="text-2xl font-bold mb-6 sm:mb-8 md:mb-10">
                 Bizning kategoriyalarimiz
               </h2>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8 gap-4">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-3 sm:gap-4">
               {categories.map((category, i) => (
                 <Category
                   key={i}
@@ -414,12 +416,12 @@ export default function Home() {
           </div>
         </section>
         {/* ANNOUNCEMENTS */}
-        <section className="bg-gray-50">
-          <div className="mx-auto max-w-7xl flex flex-col items-center lg:py-[45px] md:py-[57px] py-10 px-3.5 lg:px-4 md:px-5">
-            <h2 className="text-2xl font-bold mb-8 text-center">
+        <section className="bg-gray-50 py-8 lg:py-12">
+          <div className="mx-auto max-w-7xl px-4 flex flex-col items-center">
+            <h2 className="text-2xl font-bold mb-6 text-center">
               To'pdagi ustalar
             </h2>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 lg:gap-6 md:gap-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
               {filteredElonlar.length > 0 ? (
                 filteredElonlar.map((e) => {
                   return (
@@ -449,7 +451,9 @@ export default function Home() {
                   );
                 })
               ) : (
-                <p className="text-gray-500">Hech narsa topilmadi...</p>
+                <p className="text-gray-500 col-span-full text-center py-8">
+                  Hech narsa topilmadi...
+                </p>
               )}
             </div>
           </div>
