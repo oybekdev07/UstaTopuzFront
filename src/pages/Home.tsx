@@ -1,5 +1,5 @@
 import { FC, InputHTMLAttributes, useEffect, useState } from "react";
-import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
+import { Star, Search, Heart, Phone, MapPin, HeartOff } from "lucide-react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase/config";
 import { useNavigate } from "react-router-dom";
@@ -102,7 +102,10 @@ interface MasterCardProps {
   phone: string;
   services: string[];
   priceRange: string;
-  onOrder: () => void; // Made required
+  onOrder: () => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  masterId: string;
 }
 
 export const MasterCard: FC<MasterCardProps> = ({
@@ -116,9 +119,13 @@ export const MasterCard: FC<MasterCardProps> = ({
   services,
   priceRange,
   onOrder,
+  isFavorite = false,
+  onToggleFavorite,
+  masterId,
 }) => {
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.5;
+
   return (
     <div className="border border-gray-300 rounded-xl p-6 relative bg-white w-[400px] cursor-pointer">
       {/* ACTION BUTTONS */}
@@ -128,8 +135,20 @@ export const MasterCard: FC<MasterCardProps> = ({
             <Phone className="w-5 h-5" />
           </a>
         </button>
-        <button className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer">
-          <Heart className="w-5 h-5 text-gray-400" />
+        <button
+          className={`w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 cursor-pointer ${
+            isFavorite ? "bg-red-100" : "bg-white border border-gray-200"
+          }`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite && onToggleFavorite();
+          }}
+        >
+          <Heart
+            className={`w-5 h-5 ${
+              isFavorite ? "text-red-500 fill-red-500" : "text-gray-400"
+            }`}
+          />
         </button>
       </div>
       {/* INFO */}
@@ -189,7 +208,7 @@ export const MasterCard: FC<MasterCardProps> = ({
           Xizmat narxi: {priceRange} so'm
         </p>
         <button
-          onClick={onOrder} // Simplified, no optional check
+          onClick={onOrder}
           className="bg-green-600 text-white text-sm font-medium px-6 py-3 rounded-lg hover:bg-green-700 cursor-pointer"
         >
           Buyurtma Berish
@@ -202,6 +221,7 @@ export const MasterCard: FC<MasterCardProps> = ({
 /* HOME PAGE */
 export default function Home() {
   const [elonlar, setElonlar] = useState<any[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -214,17 +234,37 @@ export default function Home() {
         querySnapshot.forEach((doc) => {
           data.push({ id: doc.id, ...doc.data() });
         });
-        console.log("Fetched elonlar:", data); // Debugging log
+        console.log("Fetched elonlar:", data);
         setElonlar(data);
+
+        // Save masters to localStorage for later use in favorites
+        data.forEach((master) => {
+          localStorage.setItem(`master_${master.id}`, JSON.stringify(master));
+        });
       } catch (error) {
         console.error("Error fetching ustalar:", error);
       }
     };
     getDocuments();
+
+    // Load favorites from localStorage
+    const savedFavorites = localStorage.getItem("favoriteMasters");
+    if (savedFavorites) {
+      setFavorites(JSON.parse(savedFavorites));
+    }
   }, []);
 
+  const toggleFavorite = (masterId: string) => {
+    const newFavorites = favorites.includes(masterId)
+      ? favorites.filter((id) => id !== masterId)
+      : [...favorites, masterId];
+
+    setFavorites(newFavorites);
+    localStorage.setItem("favoriteMasters", JSON.stringify(newFavorites));
+  };
+
   const categories = [
-    { name: "Qurilish va ta’mirlash", icon: "/profil.png" },
+    { name: "Qurilish va ta'mirlash", icon: "/profil.png" },
     { name: "Elekterik va santexnika", icon: "/Elektrik-Santexnika.svg" },
     {
       name: "Sovutish va isitish texnikasi",
@@ -233,7 +273,7 @@ export default function Home() {
     { name: "Kamera", icon: "/kamera.svg" },
     { name: "Mebel va interyer", icon: "/mebel.svg" },
     { name: "Avto xizmatlar", icon: "/Avto-xizmatlar.svg" },
-    { name: "Bog’ xizmatlari", icon: "/bogbon.png" },
+    { name: "Bog' xizmatlari", icon: "/bogbon.png" },
     { name: "Texnika va gadjetlar", icon: "/texnika-va-gatjetla.svg" },
   ];
 
@@ -332,13 +372,9 @@ export default function Home() {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 grid-cols-1 lg:gap-6 md:gap-4 gap-4">
               {filteredElonlar.length > 0 ? (
                 filteredElonlar.map((e) => {
-                  // Debugging log for ID
-                  if (!e.id) {
-                    console.error("Missing ID for elon:", e);
-                  }
                   return (
                     <MasterCard
-                      key={e.id || Math.random()} // Fallback key
+                      key={e.id || Math.random()}
                       avatarUrl="/images/ruslan.jpg"
                       name={e.ism}
                       rating={4.8}
@@ -352,8 +388,11 @@ export default function Home() {
                       }
                       priceRange={e.narx}
                       phone={e.phone}
+                      masterId={e.id}
+                      isFavorite={favorites.includes(e.id)}
+                      onToggleFavorite={() => toggleFavorite(e.id)}
                       onOrder={() => {
-                        console.log("Navigating to ElonKorish with ID:", e.id); // Debugging log
+                        console.log("Navigating to ElonKorish with ID:", e.id);
                         navigate(`/ElonKorish/${e.id}`);
                       }}
                     />
