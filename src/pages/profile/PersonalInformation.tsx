@@ -74,7 +74,7 @@ function PersonalInformation() {
         </div>
 
         {/* Forma */}
-        <div className="w-full flex-1">
+        <div className="w-full flex-1 px-5">
           <div className="flex justify-between items-center mb-5">
             <h2 className="text-[#0F172B] text-xl font-semibold">
               Shaxsiy maʼlumotlar

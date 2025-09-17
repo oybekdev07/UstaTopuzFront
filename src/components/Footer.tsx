@@ -32,7 +32,7 @@ function Footer() {
       <div className="shadow-inner shadow-gray-300 overflow-x-hidden bg-white">
         <div className="lg:py-[93px] sm:py-[60px] py-6 md:px-10 lg:px-5 mx-auto lg:max-w-[819px] md:max-w-[819px] max-w-[400px] text-[13px] font-medium text-[#000000] flex flex-col-reverse md:flex-row lg:flex-row justify-between lg:gap-10 gap-6">
           {/* Left Section: Icons + Language */}
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:w-1/2 px-4 sm:px-0 md:px-0 lg:px-0">
             {/* Social Media Icons */}
             <span className="flex items-center gap-[30px] mb-5">
               <FaInstagram className="w-6 h-6 cursor-pointer hover:text-[#00A945] transition-colors duration-200" />

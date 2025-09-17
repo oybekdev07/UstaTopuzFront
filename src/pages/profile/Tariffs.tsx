@@ -11,7 +11,7 @@ function Tariffs() {
         </div>
 
         {/* Content */}
-        <div className="w-full flex-1">
+        <div className="w-full flex-1 px-5 pb-5">
           <h2 className="text-[#0F172B] text-xl font-semibold mb-5">
             E’lon berish bo’yicha ta’riflar
           </h2>
