@@ -1,7 +1,16 @@
 import { FC, InputHTMLAttributes, useEffect, useState } from "react";
 import { Star, Search, Heart, Phone, MapPin, HeartOff } from "lucide-react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase/config";
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
+import { auth, db } from "../firebase/config";
 import { useNavigate } from "react-router-dom";
 
 /* BUTTON */
@@ -234,10 +243,9 @@ export default function Home() {
         querySnapshot.forEach((doc) => {
           data.push({ id: doc.id, ...doc.data() });
         });
-        console.log("Fetched elonlar:", data);
         setElonlar(data);
 
-        // Save masters to localStorage for later use in favorites
+        // Har bir masterni localStorage da saqlab qo'yamiz
         data.forEach((master) => {
           localStorage.setItem(`master_${master.id}`, JSON.stringify(master));
         });
@@ -247,20 +255,62 @@ export default function Home() {
     };
     getDocuments();
 
-    // Load favorites from localStorage
-    const savedFavorites = localStorage.getItem("favoriteMasters");
-    if (savedFavorites) {
-      setFavorites(JSON.parse(savedFavorites));
-    }
+    // Agar user login bo'lgan bo'lsa favoritesni Firestore'dan olish
+    const fetchUserFavorites = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+        setFavorites(userData.favorites || []);
+      }
+    };
+    fetchUserFavorites();
   }, []);
 
-  const toggleFavorite = (masterId: string) => {
-    const newFavorites = favorites.includes(masterId)
-      ? favorites.filter((id) => id !== masterId)
-      : [...favorites, masterId];
+  const toggleFavorite = async (masterId: string) => {
+    const user = auth.currentUser;
 
-    setFavorites(newFavorites);
-    localStorage.setItem("favoriteMasters", JSON.stringify(newFavorites));
+    if (!user) {
+      // Agar login qilmagan bo‘lsa → login sahifaga yuboramiz
+      navigate("/login");
+      return;
+    }
+
+    try {
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+        const currentFavorites = userData.favorites || [];
+
+        if (currentFavorites.includes(masterId)) {
+          // Bor bo'lsa → o'chiramiz
+          await updateDoc(userRef, {
+            favorites: arrayRemove(masterId),
+          });
+          setFavorites((prev) => prev.filter((id) => id !== masterId));
+        } else {
+          // Yo'q bo'lsa → qo'shamiz
+          await updateDoc(userRef, {
+            favorites: arrayUnion(masterId),
+          });
+          setFavorites((prev) => [...prev, masterId]);
+        }
+      } else {
+        // User hujjati yo'q bo'lsa → yangisini yaratamiz
+        await setDoc(userRef, {
+          favorites: [masterId],
+        });
+        setFavorites([masterId]);
+      }
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+    }
   };
 
   const categories = [

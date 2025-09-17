@@ -6,44 +6,61 @@ import { IoLocation } from "react-icons/io5";
 import { FaTrashCan } from "react-icons/fa6";
 import { FaEye } from "react-icons/fa";
 import ProfileSidebar from "./ProfileSidebar";
+import { auth, db } from "../../firebase/config";
+import { doc, getDoc, updateDoc, arrayRemove } from "firebase/firestore";
 
 export default function FavoriteAds() {
   const [favoriteMasters, setFavoriteMasters] = useState<any[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const savedFavorites = localStorage.getItem("favoriteMasters");
-    const favoriteIds = savedFavorites ? JSON.parse(savedFavorites) : [];
+    const fetchFavorites = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
 
-    const fetchFavoriteDetails = async () => {
       try {
-        const favoritesData: any[] = [];
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
 
-        for (const id of favoriteIds) {
-          const masterData = localStorage.getItem(`master_${id}`);
-          if (masterData) {
-            favoritesData.push(JSON.parse(masterData));
-          }
+        if (userSnap.exists()) {
+          const userData = userSnap.data();
+          const favoriteIds = userData.favorites || [];
+
+          const favoritesData: any[] = [];
+          favoriteIds.forEach((id: string) => {
+            const masterData = localStorage.getItem(`master_${id}`);
+            if (masterData) {
+              favoritesData.push(JSON.parse(masterData));
+            }
+          });
+
+          setFavoriteMasters(favoritesData);
         }
-
-        setFavoriteMasters(favoritesData);
       } catch (error) {
-        console.error("Error fetching favorite masters:", error);
+        console.error("Error fetching favorites:", error);
       }
     };
 
-    fetchFavoriteDetails();
+    fetchFavorites();
   }, []);
 
-  const removeFavorite = (masterId: string) => {
-    const savedFavorites = localStorage.getItem("favoriteMasters");
-    const favoriteIds = savedFavorites ? JSON.parse(savedFavorites) : [];
-    const newFavorites = favoriteIds.filter((id: string) => id !== masterId);
-    localStorage.setItem("favoriteMasters", JSON.stringify(newFavorites));
+  const removeFavorite = async (masterId: string) => {
+    const user = auth.currentUser;
+    if (!user) {
+      navigate("/login");
+      return;
+    }
 
-    setFavoriteMasters((prev) =>
-      prev.filter((master) => master.id !== masterId)
-    );
+    try {
+      const userRef = doc(db, "users", user.uid);
+      await updateDoc(userRef, {
+        favorites: arrayRemove(masterId),
+      });
+
+      setFavoriteMasters((prev) => prev.filter((m) => m.id !== masterId));
+    } catch (error) {
+      console.error("Error removing favorite:", error);
+    }
   };
 
   const viewMaster = (masterId: string) => {
@@ -81,7 +98,7 @@ export default function FavoriteAds() {
                         className="w-12 h-12 rounded-full object-cover"
                       />
                       <p className="text-sm font-medium text-[#0F172BB2]">
-                        {master.kategoriya || "Qurilish va tamirlash"}
+                        {master.kategoriya || "Qurilish va ta'mirlash"}
                       </p>
                       <p className="text-sm font-medium text-[#90A4BB]">
                         {master.narx || "1.000.000 so'm"}
