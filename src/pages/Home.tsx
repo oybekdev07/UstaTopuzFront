@@ -1,5 +1,5 @@
 import { FC, InputHTMLAttributes, useEffect, useState } from "react";
-import { Star, Search, Heart, Phone, MapPin, HeartOff } from "lucide-react";
+import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
 import {
   arrayRemove,
   arrayUnion,
@@ -130,7 +130,6 @@ export const MasterCard: FC<MasterCardProps> = ({
   onOrder,
   isFavorite = false,
   onToggleFavorite,
-  masterId,
 }) => {
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.5;
