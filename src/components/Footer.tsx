@@ -4,10 +4,12 @@ import { FaFacebook, FaInstagram, FaTelegram } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { RxHamburgerMenu } from "react-icons/rx";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function Footer() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { t, i18n } = useTranslation();
 
   const handleCategoryClick = () => {
     if (location.pathname === "/") {
@@ -23,6 +25,17 @@ function Footer() {
           categoriesSection.scrollIntoView({ behavior: "smooth" });
         }
       }, 100);
+    }
+  };
+
+  const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const lang = e.target.value;
+    if (lang === "O'zbek") {
+      i18n.changeLanguage("uz");
+    } else if (lang === "Rus") {
+      i18n.changeLanguage("ru");
+    } else if (lang === "English") {
+      i18n.changeLanguage("en");
     }
   };
 
@@ -55,10 +68,13 @@ function Footer() {
 
             {/* Language select – only md and lg */}
             <fieldset className="fieldset hidden md:block lg:block">
-              <legend className="fieldset-legend">Til</legend>
+              <legend className="fieldset-legend">
+                {t("footer.language")}
+              </legend>
               <select
                 defaultValue="O'zbek"
                 className="select lg:max-w-[250px] md:max-w-[250px] h-[40px] bg-transparent border rounded px-2"
+                onChange={handleLanguageChange}
               >
                 <option>O'zbek</option>
                 <option>Rus</option>
@@ -76,13 +92,13 @@ function Footer() {
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/BizHaqimizda"
               >
-                Biz haqimizda
+                {t("footer.aboutUs")}
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/ElonBeruvchilargaBagishlangan"
               >
-                E'lon beruvchilarga bag'ishlangan
+                {t("footer.forAdvertisers")}
               </Link>
               <a
                 href="https://t.me/nazarov_mk"
@@ -90,13 +106,13 @@ function Footer() {
                 rel="noopener noreferrer"
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
               >
-                Ustatop.uz adminiga yozish
+                {t("footer.contactAdmin")}
               </a>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/QollabQuvvatlash"
               >
-                Qo'llab-quvvatlash
+                {t("footer.support")}
               </Link>
             </div>
 
@@ -105,25 +121,25 @@ function Footer() {
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/personalInformation"
               >
-                Shaxsiy hisob
+                {t("footer.personalAccount")}
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/elonjoylash"
               >
-                E'lon joylashtirish
+                {t("footer.postAd")}
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/ElonJoylashtirishQoidalari"
               >
-                E'lon joylashtirish qoidalari
+                {t("footer.adRules")}
               </Link>
               <Link
                 className="hover:text-[#00A945] transition-colors duration-200 text-sm lg:text-[14px]"
                 to="/HamkorlikUchun"
               >
-                Hamkorlik uchun
+                {t("footer.forPartnership")}
               </Link>
             </div>
           </div>
@@ -135,25 +151,25 @@ function Footer() {
         <div className="md:hidden lg:hidden flex justify-between mx-auto max-w-[639px] px-5 w-full py-3">
           <Link to="/" className="flex flex-col items-center gap-1">
             <AiFillHome className="w-6 h-6 text-[#444950]" />
-            <p className="text-[12px]">Home</p>
+            <p className="text-[12px]">{t("footer.home")}</p>
           </Link>
           <button
             onClick={handleCategoryClick}
             className="flex flex-col items-center gap-1"
           >
             <RxHamburgerMenu className="w-6 h-6 text-[#444950]" />
-            <p className="text-[12px]">Kategoriya</p>
+            <p className="text-[12px]">{t("footer.category")}</p>
           </button>
           <Link to="/elonjoylash" className="flex flex-col items-center gap-1">
             <IoIosAddCircle className="w-6 h-6 text-[#444950]" />
-            <p className="text-[12px]">E'lon joylash</p>
+            <p className="text-[12px]">{t("footer.postAdMobile")}</p>
           </Link>
           <Link
             to="/personalInformation"
             className="flex flex-col items-center gap-1"
           >
             <CgProfile className="w-6 h-6 text-[#444950]" />
-            <p className="text-[12px]">Profil</p>
+            <p className="text-[12px]">{t("footer.profile")}</p>
           </Link>
         </div>
       </div>

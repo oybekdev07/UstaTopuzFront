@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 /* BUTTON */
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -131,6 +132,7 @@ export const MasterCard: FC<MasterCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
 }) => {
+  const { t } = useTranslation();
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.5;
 
@@ -184,7 +186,7 @@ export const MasterCard: FC<MasterCardProps> = ({
               />
             ))}
             <span className="text-xs sm:text-sm text-gray-500 ml-2">
-              ({experience} yillik tajriba)
+              ({experience} {t("home.yearsExperience")})
             </span>
           </div>
         </div>
@@ -215,13 +217,13 @@ export const MasterCard: FC<MasterCardProps> = ({
       </div>
       <div className="flex flex-col gap-3 sm:gap-4">
         <p className="text-sm sm:text-base font-semibold text-gray-900 truncate">
-          Xizmat narxi: {priceRange} so'm
+          {t("home.servicePrice")}: {priceRange} {t("home.currency")}
         </p>
         <button
           onClick={onOrder}
           className="bg-green-600 text-white text-xs sm:text-sm font-medium px-4 py-2 sm:px-6 sm:py-3 rounded-lg hover:bg-green-700 cursor-pointer"
         >
-          Buyurtma Berish
+          {t("home.order")}
         </button>
       </div>
     </div>
@@ -235,8 +237,9 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
-  // ismni 10 ta harfdan keyin bo‘lib chiqaramiz
+  // ismni 10 ta harfdan keyin bo'lib chiqaramiz
   const formatName = (name: string) => {
     if (name.length > 21) {
       return (
@@ -324,17 +327,20 @@ export default function Home() {
   };
 
   const categories = [
-    { name: "Qurilish va ta'mirlash", icon: "/profil.png" },
-    { name: "Elekterik va santexnika", icon: "/Elektrik-Santexnika.svg" },
+    { name: t("categories.construction"), icon: "/profil.png" },
     {
-      name: "Sovutish va isitish texnikasi",
+      name: t("categories.electricPlumbing"),
+      icon: "/Elektrik-Santexnika.svg",
+    },
+    {
+      name: t("categories.coolingHeating"),
       icon: "/Sovutish-va-isitish-texnikasi.svg",
     },
-    { name: "Kamera", icon: "/kamera.svg" },
-    { name: "Mebel va interyer", icon: "/mebel.svg" },
-    { name: "Avto xizmatlar", icon: "/Avto-xizmatlar.svg" },
-    { name: "Bog' xizmatlari", icon: "/bogbon.png" },
-    { name: "Texnika va gadjetlar", icon: "/texnika-va-gatjetla.svg" },
+    { name: t("categories.camera"), icon: "/kamera.svg" },
+    { name: t("categories.furniture"), icon: "/mebel.svg" },
+    { name: t("categories.autoServices"), icon: "/Avto-xizmatlar.svg" },
+    { name: t("categories.gardenServices"), icon: "/bogbon.png" },
+    { name: t("categories.techGadgets"), icon: "/texnika-va-gatjetla.svg" },
   ];
 
   const filteredElonlar = elonlar.filter((e) => {
@@ -361,19 +367,16 @@ export default function Home() {
             <div className="order-2 lg:order-1">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 leading-tight">
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-emerald-600">
-                  Karyerangizni
-                </span>{" "}
-                biz bilan boshlang
+                  {t("hero.title")}
+                </span>
               </h1>
               <p className="mb-6 text-lg sm:text-xl text-gray-600 max-w-[600px]">
-                Karyerangizni rivojlantirish uchun eng yaxshi imkoniyat shu
-                yerda. Biz yillar davomida sizga a'lo darajadagi kadrlarni
-                yollashda yordam beradi.
+                {t("hero.desc")}
               </p>
               <div className="flex flex-col sm:flex-row items-start sm:items-center max-w-2xl gap-3">
                 <div className="flex-1 w-full">
                   <Input
-                    placeholder="O'zingizga kerakli ustani qidiring"
+                    placeholder={t("home.searchPlaceholder")}
                     withIcon
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -381,7 +384,7 @@ export default function Home() {
                 </div>
                 <Button className="whitespace-nowrap cursor-pointer w-full sm:w-auto mt-2 sm:mt-0">
                   <Search className="w-4 h-4 mr-2" />
-                  Qidirish
+                  {t("home.search")}
                 </Button>
               </div>
             </div>
@@ -404,7 +407,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-4">
             <div className="text-center">
               <h2 className="text-2xl font-bold mb-6 sm:mb-8 md:mb-10">
-                Bizning kategoriyalarimiz
+                {t("home.categoriesTitle")}
               </h2>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-3 sm:gap-4">
@@ -429,7 +432,7 @@ export default function Home() {
         <section className="bg-gray-50 py-8 lg:py-12">
           <div className="mx-auto max-w-7xl px-4 flex flex-col items-center">
             <h2 className="text-2xl font-bold mb-6 text-center">
-              To'pdagi ustalar
+              {t("home.topMasters")}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
               {filteredElonlar.length > 0 ? (
@@ -459,7 +462,7 @@ export default function Home() {
                 })
               ) : (
                 <p className="text-gray-500 col-span-full text-center py-8">
-                  Hech narsa topilmadi...
+                  {t("home.notFound")}
                 </p>
               )}
             </div>

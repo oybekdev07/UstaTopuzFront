@@ -5,11 +5,13 @@ import { HiChevronDown } from "react-icons/hi";
 import { IoMdAdd } from "react-icons/io";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 function Header() {
   const modalRef = useRef<HTMLDialogElement | null>(null);
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const [selected, setSelected] = useState("uz");
+  const [selected, setSelected] = useState(i18n.language || "uz");
   const { currentUser } = useAuth();
 
   const languages = [
@@ -20,6 +22,7 @@ function Header() {
 
   const handleSelect = (lang: { label: string; value: string }) => {
     setSelected(lang.label);
+    i18n.changeLanguage(lang.value);
     setIsOpen(false);
   };
 
@@ -44,7 +47,7 @@ function Header() {
             onClick={() => modalRef.current?.showModal()}
           >
             <p className="font-semibold flex items-center gap-1 sm:gap-2 text-[14px] sm:text-[16px]">
-              Hudud <HiChevronDown size={18} />
+              {t("header.region")} <HiChevronDown size={18} />
             </p>
           </button>
 
@@ -52,23 +55,23 @@ function Header() {
           <dialog ref={modalRef} className="modal">
             <div className="modal-box rounded-2xl max-w-[600px] w-[95%]">
               <h3 className="font-bold text-[18px] sm:text-[20px] text-center mb-6">
-                Viloyatingizni tanlang!
+                {t("header.selectRegion")}
               </h3>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-center">
                 {[
-                  "Andijon viloyati",
-                  "Buxoro viloyati",
-                  "Farg’ona viloyati",
-                  "Jizzax viloyati",
-                  "Namangan viloyati",
-                  "Navoiy viloyati",
-                  "Qashqadaryo viloyati",
-                  "Samarqand viloyati",
-                  "Sirdaryo viloyati",
-                  "Surxondaryo viloyati",
-                  "Toshkent viloyati",
-                  "Xorazm viloyati",
-                  "Qoraqalpoqiston Res",
+                  t("regions.andijan"),
+                  t("regions.bukhara"),
+                  t("regions.fergana"),
+                  t("regions.jizzakh"),
+                  t("regions.namangan"),
+                  t("regions.navoiy"),
+                  t("regions.kashkadarya"),
+                  t("regions.samarkand"),
+                  t("regions.sirdarya"),
+                  t("regions.surxondarya"),
+                  t("regions.tashkentRegion"),
+                  t("regions.khorezm"),
+                  t("regions.karakalpakstan"),
                 ].map((region) => (
                   <Link
                     key={region}
@@ -81,7 +84,9 @@ function Header() {
               </ul>
               <div className="modal-action mt-6">
                 <form method="dialog">
-                  <button className="btn w-full sm:w-auto">Tanlash</button>
+                  <button className="btn w-full sm:w-auto">
+                    {t("header.select")}
+                  </button>
                 </form>
               </div>
             </div>
@@ -129,14 +134,14 @@ function Header() {
                 to="/elonjoylash"
                 className="hidden sm:flex items-center gap-2 border-2 border-[#009966] rounded-lg px-3 sm:px-4 py-1 text-[#009966] text-[13px] sm:text-[14px]"
               >
-                E'lon joylash <IoMdAdd className="text-[18px]" />
+                {t("header.postAd")} <IoMdAdd className="text-[18px]" />
               </Link>
               <Link
                 to="/personalInformation"
                 className="hidden sm:flex flex-col items-center"
               >
                 <CgProfile className="w-6 h-6 text-[#0F172B]" />
-                <p className="text-[13px]">Profil</p>
+                <p className="text-[13px]">{t("header.profile")}</p>
               </Link>
             </>
           ) : (
@@ -145,13 +150,13 @@ function Header() {
                 to="/login"
                 className="hidden sm:flex items-center gap-2 border-2 border-[#009966] rounded-lg px-3 py-1 text-[#009966] text-[13px] sm:text-[14px]"
               >
-                Kirish
+                {t("hero.button2")}
               </Link>
               <Link
                 to="/signup"
                 className="hidden sm:flex items-center gap-2 bg-[#009966] rounded-lg px-3 py-1 text-white text-[13px] sm:text-[14px]"
               >
-                Ro'yxatdan o'tish
+                {t("hero.button1")}
               </Link>
             </>
           )}

@@ -1,28 +1,26 @@
+import { useTranslation } from "react-i18next";
+
 function HamkorlikUchun() {
+  const { t } = useTranslation();
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-10">
       <h1 className="text-3xl font-bold text-gray-900 mb-6">
-        🤝 Hamkorlik uchun
+        {t("partnership.title")}
       </h1>
       <p className="text-gray-700 mb-4 leading-relaxed">
-        <strong>Ustatop.uz</strong> — ustalar va mijozlarni bog‘lovchi
-        innovatsion platforma. Biz doimiy ravishda xizmatlar sifatini oshirish
-        va foydalanuvchilarimizga qulaylik yaratish ustida ishlaymiz.
+        <strong>Ustatop.uz</strong> {t("partnership.desc1")}
       </p>
-      <p className="text-gray-700 mb-4 leading-relaxed">Agar siz:</p>
+      <p className="text-gray-700 mb-4 leading-relaxed">
+        {t("partnership.intro")}
+      </p>
       <ul className="list-disc list-inside text-gray-700 mb-6 space-y-2">
-        <li>Ustalar xizmatini kengaytirishni istasangiz</li>
-        <li>Marketing va reklama bo‘yicha hamkorlik qilmoqchi bo‘lsangiz</li>
-        <li>Texnologik yechimlar taklif qilmoqchi bo‘lsangiz</li>
-        <li>
-          Investitsiya yoki strategik sheriklik qilish niyatida bo‘lsangiz
-        </li>
+        <li>{t("partnership.point1")}</li>
+        <li>{t("partnership.point2")}</li>
+        <li>{t("partnership.point3")}</li>
+        <li>{t("partnership.point4")}</li>
       </ul>
-      <p className="text-gray-700 mb-6">
-        Biz siz bilan hamkorlik qilishdan mamnunmiz! Bizga Telegram orqali yoki
-        elektron pochta orqali yozing — birgalikda foydali hamkorlikni
-        boshlaymiz.
-      </p>
+      <p className="text-gray-700 mb-6">{t("partnership.desc2")}</p>
 
       <a
         href="https://t.me/nazarov_mk"
@@ -30,7 +28,7 @@ function HamkorlikUchun() {
         rel="noopener noreferrer"
         className="inline-block bg-[#00A945] text-white px-6 py-3 rounded-xl shadow-md hover:bg-[#00913B] transition-colors"
       >
-        📩 Biz bilan bog‘lanish
+        📩 {t("partnership.contactBtn")}
       </a>
     </div>
   );
