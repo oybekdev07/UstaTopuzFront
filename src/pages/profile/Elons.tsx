@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import ProfileSidebar from "./ProfileSidebar";
 import { CiStar } from "react-icons/ci";
@@ -35,6 +36,7 @@ interface ElonData {
 }
 
 function Elons() {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const [activeTab, setActiveTab] = useState<"active" | "archived">("active");
   const [elons, setElons] = useState<ElonData[]>([]);
@@ -59,23 +61,23 @@ function Elons() {
         });
         setElons(elonData);
       } catch (error) {
-        console.error("Error fetching elons:", error);
+        console.error(t("elons.errors.fetchError"), error);
       } finally {
         setLoading(false);
       }
     };
     fetchElons();
-  }, [currentUser]);
+  }, [currentUser, t]);
 
   // Handle delete
   const handleDelete = async (id: string) => {
     try {
       await deleteDoc(doc(db, "ustalar", id));
       setElons(elons.filter((elon) => elon.id !== id));
-      alert("E'lon muvaffaqiyatli o'chirildi ✅");
+      alert(t("elons.alerts.deleteSuccess"));
     } catch (error) {
-      console.error("Error deleting elon:", error);
-      alert("E'lonni o'chirishda xatolik yuz berdi ❌");
+      console.error(t("elons.errors.deleteError"), error);
+      alert(t("elons.alerts.deleteError"));
     }
   };
 
@@ -116,12 +118,75 @@ function Elons() {
         )
       );
       setEditingElon(null);
-      alert("E'lon muvaffaqiyatli tahrirlandi ✅");
+      alert(t("elons.alerts.updateSuccess"));
     } catch (error) {
-      console.error("Error updating elon:", error);
-      alert("E'lonni tahrirlashda xatolik yuz berdi ❌");
+      console.error(t("elons.errors.updateError"), error);
+      alert(t("elons.alerts.updateError"));
     }
   };
+
+  const formFields = [
+    {
+      label: t("elons.editForm.fields.name.label"),
+      placeholder: t("elons.editForm.fields.name.placeholder"),
+      key: "ism" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.address.label"),
+      placeholder: t("elons.editForm.fields.address.placeholder"),
+      key: "manzil" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.specialization.label"),
+      placeholder: t("elons.editForm.fields.specialization.placeholder"),
+      key: "mutaxasislik" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.price.label"),
+      placeholder: t("elons.editForm.fields.price.placeholder"),
+      key: "narx" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.category.label"),
+      placeholder: t("elons.editForm.fields.category.placeholder"),
+      key: "kategoriya" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.contactTime.label"),
+      placeholder: t("elons.editForm.fields.contactTime.placeholder"),
+      key: "murojaatVaqti" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.age.label"),
+      placeholder: t("elons.editForm.fields.age.placeholder"),
+      key: "yosh" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.experience.label"),
+      placeholder: t("elons.editForm.fields.experience.placeholder"),
+      key: "tajriba" as keyof ElonData,
+      type: "text",
+    },
+    {
+      label: t("elons.editForm.fields.phone.label"),
+      placeholder: t("elons.editForm.fields.phone.placeholder"),
+      key: "phone" as keyof ElonData,
+      type: "tel",
+    },
+    {
+      label: t("elons.editForm.fields.telegram.label"),
+      placeholder: t("elons.editForm.fields.telegram.placeholder"),
+      key: "telegram" as keyof ElonData,
+      type: "text",
+    },
+  ];
 
   return (
     <div className="lg:px-4 lg:py-8">
@@ -133,7 +198,7 @@ function Elons() {
         {/* Content */}
         <div className="w-full flex-1 px-5 pb-5">
           <h2 className="text-[#0F172B] text-xl font-semibold mb-5">
-            E’lonlarim
+            {t("elons.title")}
           </h2>
           {/* Tabs */}
           <div className="flex border border-[#90A4BB] rounded-lg overflow-hidden w-full">
@@ -147,7 +212,9 @@ function Elons() {
                 }`}
                 onClick={() => setActiveTab(tab as "active" | "archived")}
               >
-                {tab === "active" ? "Faol e’lonlar" : "Arxivlangan e’lonlar"}
+                {tab === "active"
+                  ? t("elons.tabs.active")
+                  : t("elons.tabs.archived")}
               </button>
             ))}
           </div>
@@ -170,14 +237,14 @@ function Elons() {
                         <div className="flex md:flex-col items-center md:items-start gap-2 shrink-0">
                           <img
                             src="https://cdn-icons-png.flaticon.com/512/9187/9187604.png"
-                            alt="User"
+                            alt={t("elons.userAlt")}
                             className="w-12 h-12 rounded-full object-cover"
                           />
                           <p className="text-sm font-medium text-[#0F172BB2]">
                             {elon.kategoriya}
                           </p>
                           <p className="text-sm font-medium text-[#90A4BB]">
-                            {elon.narx} so’m
+                            {elon.narx} {t("elons.currency")}
                           </p>
                         </div>
                         {/* Center Block */}
@@ -195,7 +262,7 @@ function Elons() {
                               ))}
                             </div>
                             <p className="text-xs text-[#0F172BB2]">
-                              (5 ta izoh)
+                              {t("elons.reviews", { count: 5 })}
                             </p>
                           </div>
                         </div>
@@ -214,7 +281,7 @@ function Elons() {
                                 ? elon.createdAt
                                     .toDate()
                                     .toLocaleDateString("uz-UZ")
-                                : "Ma'lumot yo'q"}
+                                : t("elons.noData")}
                             </span>
                           </div>
                         </div>
@@ -224,143 +291,64 @@ function Elons() {
                         <MdModeEditOutline
                           className="text-[#009966] cursor-pointer w-5 h-5"
                           onClick={() => handleEdit(elon)}
+                          title={t("elons.actions.edit")}
                         />
                         <FaTrashCan
                           className="text-red-600 cursor-pointer w-5 h-5"
                           onClick={() => handleDelete(elon.id)}
+                          title={t("elons.actions.delete")}
                         />
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-gray-500">Faol e’lonlar yo’q...</p>
+                  <p className="text-gray-500">{t("elons.noActiveAds")}</p>
                 )}
               </div>
             )}
             {activeTab === "archived" && (
               <div className="p-5 border border-[#90A4BB] rounded-lg">
-                Arxivlangan e’lonlar kontenti shu yerda chiqadi.
+                {t("elons.archivedContent")}
               </div>
             )}
           </div>
           {/* Edit Form */}
           {editingElon && (
             <div className="mt-5 p-5 border border-[#90A4BB] rounded-lg">
-              <h3 className="text-lg font-semibold mb-4">E'lonni Tahrirlash</h3>
+              <h3 className="text-lg font-semibold mb-4">
+                {t("elons.editForm.title")}
+              </h3>
               <div className="grid md:grid-cols-2 gap-4">
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Ism, Familiya</legend>
-                  <input
-                    type="text"
-                    value={formData.ism || ""}
-                    onChange={handleChange("ism")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Ism, Familiya"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Manzilingiz</legend>
-                  <input
-                    type="text"
-                    value={formData.manzil || ""}
-                    onChange={handleChange("manzil")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, Xorazm viloyati Urganch shahar"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Mutaxasislik</legend>
-                  <input
-                    type="text"
-                    value={formData.mutaxasislik || ""}
-                    onChange={handleChange("mutaxasislik")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, Elektrik, Santexnik"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Xizmat narxi</legend>
-                  <input
-                    type="text"
-                    value={formData.narx || ""}
-                    onChange={handleChange("narx")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, 100 000 so’m"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Kategoriya</legend>
-                  <input
-                    type="text"
-                    value={formData.kategoriya || ""}
-                    onChange={handleChange("kategoriya")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, Qurilish va ta’mirlash"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
+                {formFields.map((field, index) => (
+                  <fieldset key={index} className="fieldset">
+                    <legend className="fieldset-legend">{field.label}</legend>
+                    {field.key === "bio" ? (
+                      <textarea
+                        value={formData[field.key] || ""}
+                        onChange={handleChange(field.key)}
+                        className="textarea w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                        placeholder={t("elons.editForm.fields.bio.placeholder")}
+                      ></textarea>
+                    ) : (
+                      <input
+                        type={field.type}
+                        value={formData[field.key] || ""}
+                        onChange={handleChange(field.key)}
+                        className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                        placeholder={field.placeholder}
+                      />
+                    )}
+                  </fieldset>
+                ))}
+                <fieldset className="fieldset md:col-span-2">
                   <legend className="fieldset-legend">
-                    Murojaat qilish vaqti
-                  </legend>
-                  <input
-                    type="text"
-                    value={formData.murojaatVaqti || ""}
-                    onChange={handleChange("murojaatVaqti")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, 24/7"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Yoshingiz</legend>
-                  <input
-                    type="text"
-                    value={formData.yosh || ""}
-                    onChange={handleChange("yosh")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, 21"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Tajribangiz</legend>
-                  <input
-                    type="text"
-                    value={formData.tajriba || ""}
-                    onChange={handleChange("tajriba")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, 7 yil"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">Telefon raqami</legend>
-                  <input
-                    type="tel"
-                    value={formData.phone || ""}
-                    onChange={handleChange("phone")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="+998 _ _ _ _ _ _ _ _ _"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">
-                    Telegram foydalnuvchi nomi
-                  </legend>
-                  <input
-                    type="text"
-                    value={formData.telegram || ""}
-                    onChange={handleChange("telegram")}
-                    className="input w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Masalan, @Nazarov08"
-                  />
-                </fieldset>
-                <fieldset className="fieldset">
-                  <legend className="fieldset-legend">
-                    Qo’shimcha ma’lumotlar
+                    {t("elons.editForm.fields.bio.label")}
                   </legend>
                   <textarea
                     value={formData.bio || ""}
                     onChange={handleChange("bio")}
                     className="textarea w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
-                    placeholder="Bio"
+                    placeholder={t("elons.editForm.fields.bio.placeholder")}
                   ></textarea>
                 </fieldset>
               </div>
@@ -369,13 +357,13 @@ function Elons() {
                   onClick={handleSave}
                   className="px-4 py-2 bg-[#009966] text-white rounded-lg font-medium hover:bg-[#007d50]"
                 >
-                  Saqlash
+                  {t("elons.editForm.buttons.save")}
                 </button>
                 <button
                   onClick={() => setEditingElon(null)}
                   className="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg font-medium hover:bg-gray-400"
                 >
-                  Bekor qilish
+                  {t("elons.editForm.buttons.cancel")}
                 </button>
               </div>
             </div>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Plus } from "lucide-react";
 import { FaLeaf, FaSnowflake, FaTools } from "react-icons/fa";
 import { FaCarOn } from "react-icons/fa6";
@@ -19,20 +20,34 @@ import { useAuth } from "../context/AuthContext";
 type Kategoriya = {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
+  key: string;
 };
 
 const kategoriyalar: Kategoriya[] = [
-  { icon: FaTools, label: "Qurilish va ta’mirlash" },
-  { icon: MdElectricBolt, label: "Elekterik va santexnika" },
-  { icon: FaSnowflake, label: "Sovutish va isitish texnikasi" },
-  { icon: PiSecurityCameraDuotone, label: "Kamera" },
-  { icon: LuSofa, label: "Mebel va interyer" },
-  { icon: FaCarOn, label: "Avto xizmatlar" },
-  { icon: FaLeaf, label: "Bog’ xizmatlari" },
-  { icon: MdSmartphone, label: "Texnika va gadjetlar" },
+  {
+    icon: FaTools,
+    label: "Qurilish va ta'mirlash",
+    key: "category.construction",
+  },
+  {
+    icon: MdElectricBolt,
+    label: "Elekterik va santexnika",
+    key: "category.electrical",
+  },
+  {
+    icon: FaSnowflake,
+    label: "Sovutish va isitish texnikasi",
+    key: "category.cooling",
+  },
+  { icon: PiSecurityCameraDuotone, label: "Kamera", key: "category.camera" },
+  { icon: LuSofa, label: "Mebel va interyer", key: "category.furniture" },
+  { icon: FaCarOn, label: "Avto xizmatlar", key: "category.auto" },
+  { icon: FaLeaf, label: "Bog' xizmatlari", key: "category.garden" },
+  { icon: MdSmartphone, label: "Texnika va gadjetlar", key: "category.tech" },
 ];
 
 function ElonJoylash() {
+  const { t } = useTranslation();
   const { currentUser } = useAuth();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Kategoriya | null>(null);
@@ -59,7 +74,7 @@ function ElonJoylash() {
 
   const handleSubmit = async () => {
     if (!currentUser) {
-      alert("E'lon joylash uchun tizimga kiring!");
+      alert(t("alert.loginRequired"));
       return;
     }
 
@@ -76,7 +91,7 @@ function ElonJoylash() {
       !phone.trim() ||
       !telegram.trim()
     ) {
-      alert("Iltimos, barcha maydonlarni to‘ldiring ❗");
+      alert(t("alert.fillAllFields"));
       return;
     }
 
@@ -97,7 +112,7 @@ function ElonJoylash() {
         createdAt: new Date(),
         uid: currentUser.uid,
       });
-      alert("E’lon muvaffaqiyatli joylandi ✅");
+      alert(t("alert.success"));
 
       setManzil("");
       setIsm("");
@@ -113,7 +128,7 @@ function ElonJoylash() {
       setFiles(null);
     } catch (error) {
       console.error("Xatolik:", error);
-      alert("Xatolik yuz berdi, qayta urinib ko‘ring ❌");
+      alert(t("alert.error"));
     }
   };
 
@@ -121,47 +136,53 @@ function ElonJoylash() {
     <div className="max-w-[1170px] mx-auto px-4 py-10">
       <h2 className="font-medium text-2xl text-[#0F172B] justify-center mb-8 flex items-center gap-2">
         <MdCampaign />
-        E’lon joylash
+        {t("postAd.title")}
       </h2>
       <div className="bg-[#F8F9FA] rounded-2xl border border-[#AAB2BD] p-5 md:px-10 md:py-12">
         <h2 className="text-[#0F172B] text-xl mb-5 flex items-center gap-2">
           <MdOutlineManageAccounts />
-          <span className="font-medium">Sizning</span> ma’lumotlaringiz
+          <span className="font-medium">{t("postAd.yourInfo.title")}</span>
         </h2>
 
         {/* Asosiy form */}
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Manzilingiz</legend>
+              <legend className="fieldset-legend">
+                {t("postAd.yourInfo.address")}
+              </legend>
               <input
                 type="text"
                 value={manzil}
                 onChange={(e) => setManzil(e.target.value)}
                 className="input w-full max-w-[500px]"
-                placeholder="Masalan, Xorazm viloyati Urganch shahar"
+                placeholder={t("postAd.yourInfo.addressPlaceholder")}
                 required
               />
             </fieldset>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Ism, Familiya</legend>
+              <legend className="fieldset-legend">
+                {t("postAd.yourInfo.fullName")}
+              </legend>
               <input
                 type="text"
                 value={ism}
                 onChange={(e) => setIsm(e.target.value)}
                 className="input w-full max-w-[500px]"
-                placeholder="Ism, Familiya"
+                placeholder={t("postAd.yourInfo.fullNamePlaceholder")}
                 required
               />
             </fieldset>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Murojaat qilish vaqti</legend>
+              <legend className="fieldset-legend">
+                {t("postAd.yourInfo.contactTime")}
+              </legend>
               <input
                 type="text"
                 value={murojaatVaqti}
                 onChange={(e) => setMurojaatVaqti(e.target.value)}
                 className="input w-full max-w-[500px]"
-                placeholder="Masalan, 24/7"
+                placeholder={t("postAd.yourInfo.contactTimePlaceholder")}
                 required
               />
             </fieldset>
@@ -169,7 +190,7 @@ function ElonJoylash() {
             <div className="flex flex-col md:flex-row items-start gap-4">
               <fieldset className="fieldset w-full md:w-1/2">
                 <legend className="fieldset-legend">
-                  Kategoriyalar (bitta tanlashingiz mumkin)
+                  {t("postAd.yourInfo.category")}
                 </legend>
                 <div className="relative">
                   <button
@@ -180,12 +201,12 @@ function ElonJoylash() {
                     {selected ? (
                       <span className="flex items-center gap-2">
                         <selected.icon className="w-4 h-4 text-gray-600" />
-                        <span>{selected.label}</span>
+                        <span>{t(selected.key)}</span>
                       </span>
                     ) : (
                       <span className="flex items-center gap-2">
                         <TbCategoryPlus className="w-4 h-4 text-gray-600" />
-                        Kategoriya tanlang
+                        {t("postAd.yourInfo.selectCategory")}
                       </span>
                     )}
                   </button>
@@ -208,7 +229,7 @@ function ElonJoylash() {
                               required
                             />
                             <Icon className="w-4 h-4 text-gray-600" />
-                            <span>{kategoriya.label}</span>
+                            <span>{t(kategoriya.key)}</span>
                           </label>
                         );
                       })}
@@ -218,51 +239,57 @@ function ElonJoylash() {
               </fieldset>
               <fieldset className="fieldset w-full md:w-1/2">
                 <legend className="fieldset-legend">
-                  Mutaxasislik (bir nechta yozishingiz mumkin)
+                  {t("postAd.yourInfo.specialization")}
                 </legend>
                 <input
                   type="text"
                   value={mutaxasislik}
                   onChange={(e) => setMutaxasislik(e.target.value)}
                   className="input w-full"
-                  placeholder="Masalan, Elektrik, Santexnik"
+                  placeholder={t("postAd.yourInfo.specializationPlaceholder")}
                   required
                 />
               </fieldset>
             </div>
 
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Xizmat narxi</legend>
+              <legend className="fieldset-legend">
+                {t("postAd.yourInfo.price")}
+              </legend>
               <input
                 type="text"
                 value={narx}
                 onChange={(e) => setNarx(e.target.value)}
                 className="input w-full max-w-[500px]"
-                placeholder="Masalan, 100 000 so’m"
+                placeholder={t("postAd.yourInfo.pricePlaceholder")}
                 required
               />
             </fieldset>
             <fieldset className="fieldset">
-              <legend className="fieldset-legend">Yoshingiz</legend>
+              <legend className="fieldset-legend">
+                {t("postAd.yourInfo.age")}
+              </legend>
               <input
                 type="text"
                 value={yosh}
                 onChange={(e) => setYosh(e.target.value)}
                 className="input w-full max-w-[500px]"
-                placeholder="Masalan, 21"
+                placeholder={t("postAd.yourInfo.agePlaceholder")}
                 required
               />
             </fieldset>
           </div>
 
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Tajribangiz</legend>
+            <legend className="fieldset-legend">
+              {t("postAd.yourInfo.experience")}
+            </legend>
             <input
               type="text"
               value={tajriba}
               onChange={(e) => setTajriba(e.target.value)}
               className="input w-full max-w-[500px]"
-              placeholder="Masalan, 7 yil"
+              placeholder={t("postAd.yourInfo.experiencePlaceholder")}
               required
             />
           </fieldset>
@@ -270,13 +297,13 @@ function ElonJoylash() {
           <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
             <fieldset className="fieldset w-full md:w-auto">
               <legend className="fieldset-legend">
-                Qo’shimcha ma’lumotlar
+                {t("postAd.yourInfo.additionalInfo")}
               </legend>
               <textarea
                 className="textarea h-24 w-full md:w-[500px]"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                placeholder="Bio"
+                placeholder={t("postAd.yourInfo.bio")}
                 required
               ></textarea>
             </fieldset>
@@ -292,9 +319,11 @@ function ElonJoylash() {
                 <Plus className="text-emerald-600 w-8 h-8" />
               </label>
               <div>
-                <p className="text-gray-900 font-medium">Foto yuklash</p>
+                <p className="text-gray-900 font-medium">
+                  {t("postAd.yourInfo.uploadPhoto")}
+                </p>
                 <p className="text-gray-500 text-sm">
-                  Bir nechta rasm va video yuklash mumkin
+                  {t("postAd.yourInfo.uploadHint")}
                 </p>
               </div>
             </div>
@@ -304,33 +333,34 @@ function ElonJoylash() {
         <h2 className="text-[#0F172B] text-xl mt-8 mb-6 flex items-center gap-2">
           <MdOutlineContactPhone />
           <span className="font-medium text-[#0F172B]">
-            Bog’lanish uchun
-          </span>{" "}
-          ma’lumotlar
+            {t("postAd.contactInfo.title")}
+          </span>
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <fieldset className="fieldset">
-            <legend className="fieldset-legend">Telefon raqami</legend>
+            <legend className="fieldset-legend">
+              {t("postAd.contactInfo.phone")}
+            </legend>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               className="input w-full"
-              placeholder="+998 _ _ _ _ _ _ _ _ _"
+              placeholder={t("postAd.contactInfo.phonePlaceholder")}
               required
             />
           </fieldset>
           <fieldset className="fieldset">
             <legend className="fieldset-legend">
-              Telegram foydalnuvchi nomi
+              {t("postAd.contactInfo.telegram")}
             </legend>
             <input
               type="text"
               value={telegram}
               onChange={(e) => setTelegram(e.target.value)}
               className="input w-full"
-              placeholder="Masalan, @Nazarov08"
+              placeholder={t("postAd.contactInfo.telegramPlaceholder")}
               required
             />
           </fieldset>
@@ -343,16 +373,18 @@ function ElonJoylash() {
                 className="checkbox checkbox-success w-5 h-5"
                 required
               />
-              <h3 className="text-[#0F172B] text-sm font-medium">
-                Men e’lon berish qoidalariga{" "}
-                <span className="text-[#009966] font-bold">roziman.</span>
+              <h3 className="text-[#0F172B] text-[13px] font-medium">
+                {t("postAd.agreement.part1")}{" "}
+                <span className="text-[#009966] font-bold">
+                  {t("postAd.agreement.part2")}
+                </span>
               </h3>
             </label>
             <button
               onClick={handleSubmit}
               className="h-[40px] md:w-auto w-full rounded-[5px] bg-[#009966] text-[#FFFFFF] font-medium text-sm cursor-pointer"
             >
-              E’lonni Joylash
+              {t("postAd.submitButton")}
             </button>
           </div>
         </div>

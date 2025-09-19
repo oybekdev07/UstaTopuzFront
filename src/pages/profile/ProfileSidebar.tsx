@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 import { FiHeart } from "react-icons/fi";
 import { RiLogoutCircleRLine, RiMedalLine } from "react-icons/ri";
@@ -9,6 +10,7 @@ import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, updateDoc } from "firebase/firestore";
 
 const ProfileSidebar: React.FC = () => {
+  const { t } = useTranslation();
   const location = useLocation();
   const { userData, logout } = useAuth();
 
@@ -22,7 +24,7 @@ const ProfileSidebar: React.FC = () => {
     try {
       await logout();
     } catch (error) {
-      console.error("Chiqishda xatolik", error);
+      console.error(t("profileSidebar.logoutError"), error);
     }
   };
 
@@ -43,7 +45,7 @@ const ProfileSidebar: React.FC = () => {
       await updateDoc(doc(db, "users", userData.uid), { avatar: downloadURL });
       setAvatarUrl(downloadURL);
     } catch (error) {
-      console.error("Avatar yuklashda xatolik:", error);
+      console.error(t("profileSidebar.uploadError"), error);
     } finally {
       setUploading(false);
     }
@@ -51,15 +53,35 @@ const ProfileSidebar: React.FC = () => {
 
   const menuItems = [
     {
-      label: "Shaxsiy maʼlumotlar",
+      label: t("profileSidebar.menu.personalInfo"),
       icon: <TfiUser />,
       to: "/personalInformation",
     },
-    { label: "Eʼlonlarim", icon: <TfiClipboard />, to: "/elons" },
-    { label: "Sevimli eʼlonlar", icon: <FiHeart />, to: "/favorites" },
-    { label: "Taʼriflar", icon: <TfiCreditCard />, to: "/tariffs" },
-    { label: "Reyting", icon: <RiMedalLine />, to: "/reyting" },
-    { label: "Chiqish", icon: <RiLogoutCircleRLine />, onClick: handleLogout },
+    {
+      label: t("profileSidebar.menu.myAds"),
+      icon: <TfiClipboard />,
+      to: "/elons",
+    },
+    {
+      label: t("profileSidebar.menu.favoriteAds"),
+      icon: <FiHeart />,
+      to: "/favorites",
+    },
+    {
+      label: t("profileSidebar.menu.tariffs"),
+      icon: <TfiCreditCard />,
+      to: "/tariffs",
+    },
+    {
+      label: t("profileSidebar.menu.rating"),
+      icon: <RiMedalLine />,
+      to: "/reyting",
+    },
+    {
+      label: t("profileSidebar.menu.logout"),
+      icon: <RiLogoutCircleRLine />,
+      onClick: handleLogout,
+    },
   ];
 
   const getIsActive = (itemTo?: string) => location.pathname === itemTo;
@@ -71,12 +93,14 @@ const ProfileSidebar: React.FC = () => {
         <div className="absolute bottom-[-40px] flex flex-col items-center">
           <img
             src={avatarUrl}
-            alt="Avatar"
+            alt={t("profileSidebar.avatarAlt")}
             onClick={handleAvatarClick}
             className="w-20 h-20 rounded-full border-4 border-white object-cover cursor-pointer hover:opacity-80 transition"
           />
           {uploading && (
-            <p className="text-xs text-white mt-1">Yuklanmoqda...</p>
+            <p className="text-xs text-white mt-1">
+              {t("profileSidebar.uploading")}
+            </p>
           )}
           <input
             type="file"
@@ -90,7 +114,7 @@ const ProfileSidebar: React.FC = () => {
 
       {/* Content */}
       <div className="mt-12 pb-6">
-        {/* Name va phone har doim ko‘rinadi */}
+        {/* Name va phone har doim ko'rinadi */}
         <div className="flex flex-col items-center mb-4">
           <h2 className="text-center text-lg font-semibold text-[#0F172B]">
             {userData?.firstName || ""} {userData?.lastName || ""}

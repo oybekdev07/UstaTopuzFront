@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { HeartOff } from "lucide-react";
 import { CiStar } from "react-icons/ci";
@@ -10,6 +11,7 @@ import { auth, db } from "../../firebase/config";
 import { doc, getDoc, updateDoc, arrayRemove } from "firebase/firestore";
 
 export default function FavoriteAds() {
+  const { t } = useTranslation();
   const [favoriteMasters, setFavoriteMasters] = useState<any[]>([]);
   const navigate = useNavigate();
 
@@ -37,12 +39,12 @@ export default function FavoriteAds() {
           setFavoriteMasters(favoritesData);
         }
       } catch (error) {
-        console.error("Error fetching favorites:", error);
+        console.error(t("favorites.errors.fetchError"), error);
       }
     };
 
     fetchFavorites();
-  }, []);
+  }, [t]);
 
   const removeFavorite = async (masterId: string) => {
     const user = auth.currentUser;
@@ -59,7 +61,7 @@ export default function FavoriteAds() {
 
       setFavoriteMasters((prev) => prev.filter((m) => m.id !== masterId));
     } catch (error) {
-      console.error("Error removing favorite:", error);
+      console.error(t("favorites.errors.removeError"), error);
     }
   };
 
@@ -78,7 +80,7 @@ export default function FavoriteAds() {
         {/* Content */}
         <div className="w-full flex-1 px-5">
           <h2 className="text-[#0F172B] text-xl font-semibold mb-5">
-            Sevimli E'lonlarim
+            {t("favorites.title")}
           </h2>
 
           {/* Tab contents */}
@@ -94,14 +96,14 @@ export default function FavoriteAds() {
                     <div className="flex md:flex-col items-center md:items-start gap-2 shrink-0">
                       <img
                         src="/images/ruslan.jpg"
-                        alt="User"
+                        alt={t("favorites.userAlt")}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                       <p className="text-sm font-medium text-[#0F172BB2]">
-                        {master.kategoriya || "Qurilish va ta'mirlash"}
+                        {master.kategoriya || t("favorites.defaultCategory")}
                       </p>
                       <p className="text-sm font-medium text-[#90A4BB]">
-                        {master.narx || "1.000.000 so'm"}
+                        {master.narx || t("favorites.defaultPrice")}
                       </p>
                     </div>
 
@@ -119,7 +121,9 @@ export default function FavoriteAds() {
                             />
                           ))}
                         </div>
-                        <p className="text-xs text-[#0F172BB2]">(5 ta izoh)</p>
+                        <p className="text-xs text-[#0F172BB2]">
+                          {t("favorites.reviews", { count: 5 })}
+                        </p>
                       </div>
                     </div>
 
@@ -129,13 +133,14 @@ export default function FavoriteAds() {
                         {master.mutaxasislik &&
                         Array.isArray(master.mutaxasislik)
                           ? master.mutaxasislik.join(", ")
-                          : master.mutaxasislik || "Ustaning xizmatlari"}
+                          : master.mutaxasislik ||
+                            t("favorites.defaultServices")}
                       </h3>
                       <div className="flex flex-wrap gap-2 text-[#90A4BB] text-xs md:text-sm">
                         <div className="flex items-center gap-1">
                           <IoLocation />
                           <span>
-                            {master.manzil || "Manzil ko'rsatilmagan"}
+                            {master.manzil || t("favorites.noAddress")}
                           </span>
                         </div>
                         <span className="ml-auto md:ml-0">
@@ -150,6 +155,7 @@ export default function FavoriteAds() {
                     <button
                       onClick={() => removeFavorite(master.id)}
                       className="p-2 text-red-600 cursor-pointer rounded-full hover:bg-red-100"
+                      title={t("favorites.actions.remove")}
                     >
                       <FaTrashCan className="w-5 h-5" />
                     </button>
@@ -158,7 +164,7 @@ export default function FavoriteAds() {
                       className="py-[7px] px-[39px] bg-[#009966B2] text-white rounded-xl flex items-center gap-2 hover:bg-[#009966]"
                     >
                       <FaEye />
-                      Ko'rish
+                      {t("favorites.actions.view")}
                     </button>
                   </div>
                 </div>
@@ -166,12 +172,12 @@ export default function FavoriteAds() {
             ) : (
               <div className="text-center py-10">
                 <HeartOff className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500">Hozircha sevimli ustalar yo'q</p>
+                <p className="text-gray-500">{t("favorites.noFavorites")}</p>
                 <button
                   onClick={() => navigate("/")}
                   className="mt-4 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
                 >
-                  Ustalar ro'yxatiga o'tish
+                  {t("favorites.goToList")}
                 </button>
               </div>
             )}

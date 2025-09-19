@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CiEdit } from "react-icons/ci";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
@@ -19,6 +20,7 @@ interface FormData {
 }
 
 function PersonalInformation() {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<FormData>({
     firstName: "",
     lastName: "",
@@ -65,6 +67,54 @@ function PersonalInformation() {
     setIsEditing(false);
   };
 
+  const formFields = [
+    {
+      label: t("personalInfo.fields.firstName.label"),
+      placeholder: t("personalInfo.fields.firstName.placeholder"),
+      type: "text",
+      key: "firstName",
+    },
+    {
+      label: t("personalInfo.fields.lastName.label"),
+      placeholder: t("personalInfo.fields.lastName.placeholder"),
+      type: "text",
+      key: "lastName",
+    },
+    {
+      label: t("personalInfo.fields.email.label"),
+      placeholder: t("personalInfo.fields.email.placeholder"),
+      type: "email",
+      key: "email",
+    },
+    {
+      label: t("personalInfo.fields.password.label"),
+      placeholder: t("personalInfo.fields.password.placeholder"),
+      type: "password",
+      key: "password",
+    },
+    {
+      label: t("personalInfo.fields.address.label"),
+      placeholder: t("personalInfo.fields.address.placeholder"),
+      type: "text",
+      key: "address",
+    },
+  ];
+
+  const contactFields = [
+    {
+      label: t("personalInfo.contact.phone.label"),
+      placeholder: t("personalInfo.contact.phone.placeholder"),
+      type: "tel",
+      key: "phone",
+    },
+    {
+      label: t("personalInfo.contact.telegram.label"),
+      placeholder: t("personalInfo.contact.telegram.placeholder"),
+      type: "text",
+      key: "telegram",
+    },
+  ];
+
   return (
     <div className="lg:px-4 lg:py-8">
       <div className="max-w-[1250px] mx-auto flex flex-col lg:flex-row gap-8">
@@ -77,50 +127,21 @@ function PersonalInformation() {
         <div className="w-full flex-1 px-5">
           <div className="flex justify-between items-center mb-5">
             <h2 className="text-[#0F172B] text-xl font-semibold">
-              Shaxsiy maʼlumotlar
+              {t("personalInfo.title")}
             </h2>
             <button
               onClick={() => (isEditing ? handleSave() : setIsEditing(true))}
               className="flex items-center gap-2 text-sm text-white bg-[#FE9A00] px-4 py-2 rounded-full hover:bg-[#e68a00]"
             >
               <CiEdit className="w-4 h-4" />
-              {isEditing ? "Saqlash" : "Tahrirlash"}
+              {isEditing
+                ? t("personalInfo.buttons.save")
+                : t("personalInfo.buttons.edit")}
             </button>
           </div>
 
           {/* Maʼlumotlar */}
-          {[
-            {
-              label: "Ism",
-              placeholder: "Ismingiz",
-              type: "text",
-              key: "firstName",
-            },
-            {
-              label: "Familiya",
-              placeholder: "Familiyangiz",
-              type: "text",
-              key: "lastName",
-            },
-            {
-              label: "Email",
-              placeholder: "name@gmail.com",
-              type: "email",
-              key: "email",
-            },
-            {
-              label: "Parol",
-              placeholder: "* * * * * *",
-              type: "password",
-              key: "password",
-            },
-            {
-              label: "Manzil",
-              placeholder: "Masalan, Toshkent vil., Chilonzor",
-              type: "text",
-              key: "address",
-            },
-          ].map((field, idx) => (
+          {formFields.map((field, idx) => (
             <div key={idx} className="mb-4">
               <label className="text-xs text-gray-700 font-medium block mb-1">
                 {field.label}
@@ -144,23 +165,10 @@ function PersonalInformation() {
           ))}
 
           <h2 className="text-[#0F172B] text-lg font-semibold mt-8 mb-4">
-            Bog’lanish uchun maʼlumot
+            {t("personalInfo.contact.title")}
           </h2>
 
-          {[
-            {
-              label: "Telefon raqami",
-              placeholder: "+998 ** *** ** **",
-              type: "tel",
-              key: "phone",
-            },
-            {
-              label: "Telegram username",
-              placeholder: "@yourusername",
-              type: "text",
-              key: "telegram",
-            },
-          ].map((field, idx) => (
+          {contactFields.map((field, idx) => (
             <div key={idx} className="mb-4">
               <label className="text-xs text-gray-700 font-medium block mb-1">
                 {field.label}
