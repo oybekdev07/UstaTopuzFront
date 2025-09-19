@@ -237,7 +237,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // ismni 10 ta harfdan keyin bo'lib chiqaramiz
   const formatName = (name: string) => {
@@ -326,22 +326,101 @@ export default function Home() {
     }
   };
 
-  const categories = [
-    { name: t("categories.construction"), icon: "/profil.png" },
-    {
-      name: t("categories.electricPlumbing"),
-      icon: "/Elektrik-Santexnika.svg",
-    },
-    {
-      name: t("categories.coolingHeating"),
-      icon: "/Sovutish-va-isitish-texnikasi.svg",
-    },
-    { name: t("categories.camera"), icon: "/kamera.svg" },
-    { name: t("categories.furniture"), icon: "/mebel.svg" },
-    { name: t("categories.autoServices"), icon: "/Avto-xizmatlar.svg" },
-    { name: t("categories.gardenServices"), icon: "/bogbon.png" },
-    { name: t("categories.techGadgets"), icon: "/texnika-va-gatjetla.svg" },
+  // Kategoriya nomlarini tilga qarab olish
+  const getCategoryName = (categoryKey: string) => {
+    return t(`categories.${categoryKey}`);
+  };
+
+  // Kategoriya tanlashda ishlatiladigan asosiy kategoriya kalitlari
+  const categoryKeys = [
+    "construction",
+    "electricPlumbing",
+    "coolingHeating",
+    "camera",
+    "furniture",
+    "autoServices",
+    "gardenServices",
+    "techGadgets",
   ];
+
+  // Kategoriya rasmlari uchun to'g'ri yo'llar
+  const getCategoryIconPath = (categoryKey: string) => {
+    const iconMap: Record<string, string> = {
+      construction: "/profil.png",
+      electricPlumbing: "/Elektrik-Santexnika.svg",
+      coolingHeating: "/Sovutish-va-isitish-texnikasi.svg",
+      camera: "/kamera.svg",
+      furniture: "/mebel.svg",
+      autoServices: "/Avto-xizmatlar.svg",
+      gardenServices: "/bogbon.png",
+      techGadgets: "/texnika-va-gatjetla.svg",
+    };
+
+    return iconMap[categoryKey] || `/images/categories/${categoryKey}.svg`;
+  };
+
+  // Firestore'dagi kategoriya nomlarini tilga moslab filter qilish
+  const getLocalizedCategoryFilter = (categoryName: string) => {
+    // Hozirgi til
+    const currentLanguage = i18n.language;
+
+    // Kategoriya nomlarini tilga qarab qidirish
+    const categoryMappings: Record<string, Record<string, string>> = {
+      construction: {
+        uz: "Qurilish va ta'mirlash",
+        ru: "Строительство и ремонт",
+        en: "Construction and repair",
+      },
+      electricPlumbing: {
+        uz: "Elekterik va santexnika",
+        ru: "Электрика и сантехника",
+        en: "Electrical and plumbing",
+      },
+      coolingHeating: {
+        uz: "Sovutish va isitish texnikasi",
+        ru: "Охлаждение и отопление",
+        en: "Cooling and heating",
+      },
+      camera: {
+        uz: "Kamera",
+        ru: "Камеры",
+        en: "Cameras",
+      },
+      furniture: {
+        uz: "Mebel va interyer",
+        ru: "Мебель и интерьер",
+        en: "Furniture and interior",
+      },
+      autoServices: {
+        uz: "Avto xizmatlar",
+        ru: "Автоуслуги",
+        en: "Auto services",
+      },
+      gardenServices: {
+        uz: "Bog' xizmatlari",
+        ru: "Садовые услуги",
+        en: "Garden services",
+      },
+      techGadgets: {
+        uz: "Texnika va gadjetlar",
+        ru: "Техника и гаджеты",
+        en: "Technology and gadgets",
+      },
+    };
+
+    // Tanlangan kategoriya nomiga mos keladigan asosiy kategoriya kalitini topish
+    const matchedCategoryKey = Object.keys(categoryMappings).find((key) =>
+      Object.values(categoryMappings[key]).includes(categoryName)
+    );
+
+    if (matchedCategoryKey) {
+      // Agar kategoriya topilsa, barcha tillardagi nomlarini qaytarish
+      return Object.values(categoryMappings[matchedCategoryKey]);
+    }
+
+    // Agar mos kelmasa, faqat berilgan nomni qaytarish
+    return [categoryName];
+  };
 
   const filteredElonlar = elonlar.filter((e) => {
     const matchesSearch =
@@ -352,9 +431,24 @@ export default function Home() {
             m.toLowerCase().includes(search.toLowerCase())
           )
         : e.mutaxasislik.toLowerCase().includes(search.toLowerCase()));
+
     const matchesCategory =
       !selectedCategory ||
-      e.kategoriya?.toLowerCase().includes(selectedCategory.toLowerCase());
+      (e.kategoriya &&
+        getLocalizedCategoryFilter(selectedCategory).some(
+          (category: string) => {
+            // Firestore'dagi kategoriya nomini to'g'ri solishtirish
+            const categoryLower = category.toLowerCase();
+            const eCategoryLower = e.kategoriya.toLowerCase();
+
+            // Kategoriya nomlarini qisman solishtirish
+            return (
+              eCategoryLower.includes(categoryLower) ||
+              categoryLower.includes(eCategoryLower)
+            );
+          }
+        ));
+
     return matchesSearch && matchesCategory;
   });
 
@@ -411,19 +505,22 @@ export default function Home() {
               </h2>
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8 gap-3 sm:gap-4">
-              {categories.map((category, i) => (
-                <Category
-                  key={i}
-                  name={category.name}
-                  icon={category.icon}
-                  active={selectedCategory === category.name}
-                  onClick={() =>
-                    setSelectedCategory(
-                      selectedCategory === category.name ? null : category.name
-                    )
-                  }
-                />
-              ))}
+              {categoryKeys.map((categoryKey, i) => {
+                const categoryName = getCategoryName(categoryKey);
+                return (
+                  <Category
+                    key={i}
+                    name={categoryName}
+                    icon={getCategoryIconPath(categoryKey)}
+                    active={selectedCategory === categoryName}
+                    onClick={() =>
+                      setSelectedCategory(
+                        selectedCategory === categoryName ? null : categoryName
+                      )
+                    }
+                  />
+                );
+              })}
             </div>
           </div>
         </section>
@@ -440,9 +537,9 @@ export default function Home() {
                   return (
                     <MasterCard
                       key={e.id || Math.random()}
-                      avatarUrl="/images/ruslan.jpg"
+                      avatarUrl={e.avatarUrl || "/images/ruslan.jpg"}
                       name={formatName(e.ism)}
-                      rating={4.8}
+                      rating={e.rating || 4.8}
                       experience={e.tajriba}
                       badgeText={e.murojaatVaqti}
                       location={e.manzil}

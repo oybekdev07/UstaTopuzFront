@@ -148,6 +148,35 @@ i18n
               "Biz siz bilan hamkorlik qilishdan mamnunmiz! Bizga Telegram orqali yoki elektron pochta orqali yozing — birgalikda foydali hamkorlikni boshlaymiz.",
             contactBtn: "Biz bilan bog‘lanish",
           },
+          errors: {
+            idNotFound: "ID topilmadi",
+            notFound: "Usta profili topilmadi",
+            fetchFailed: "Ma'lumotlarni yuklashda xatolik",
+          },
+          general: {
+            yearsOfExperience: "yil tajriba",
+            ageUnit: "yosh",
+            filesUnit: "ta",
+            noData: "Ma'lumot yo'q",
+          },
+          buttons: {
+            call: "Qo'ng'iroq qilish",
+          },
+          sections: {
+            generalInfo: "Umumiy ma'lumotlar",
+            pricing: "Xizmat narxlari",
+            about: "Usta haqida",
+            contact: "Ustaga bog'lanish",
+          },
+          labels: {
+            age: "Yosh",
+            category: "Kategoriya",
+            address: "Manzil",
+            contactTime: "Murojaat qilish vaqti",
+            salary: "Ish haqi",
+            files: "Fayllar soni",
+            postDate: "E'lon joylangan sana",
+          },
         },
       },
       ru: {
@@ -284,6 +313,35 @@ i18n
               "Мы будем рады сотрудничеству с вами! Напишите нам в Telegram или по электронной почте — вместе мы создадим выгодное партнёрство.",
             contactBtn: "Связаться с нами",
           },
+          errors: {
+            idNotFound: "ID не найден",
+            notFound: "Профиль мастера не найден",
+            fetchFailed: "Ошибка при загрузке данных",
+          },
+          general: {
+            yearsOfExperience: "лет опыта",
+            ageUnit: "лет",
+            filesUnit: "шт",
+            noData: "Нет данных",
+          },
+          buttons: {
+            call: "Позвонить",
+          },
+          sections: {
+            generalInfo: "Общая информация",
+            pricing: "Цены на услуги",
+            about: "О мастере",
+            contact: "Связаться с мастером",
+          },
+          labels: {
+            age: "Возраст",
+            category: "Категория",
+            address: "Адрес",
+            contactTime: "Время для связи",
+            salary: "Зарплата",
+            files: "Количество файлов",
+            postDate: "Дата публикации",
+          },
         },
       },
       en: {
@@ -416,6 +474,35 @@ i18n
             desc2:
               "We would be happy to cooperate with you! Contact us via Telegram or email — together we will build a beneficial partnership.",
             contactBtn: "Contact us",
+          },
+          errors: {
+            idNotFound: "ID not found",
+            notFound: "Master profile not found",
+            fetchFailed: "Error loading data",
+          },
+          general: {
+            yearsOfExperience: "years of experience",
+            ageUnit: "years",
+            filesUnit: "files",
+            noData: "No data",
+          },
+          buttons: {
+            call: "Call",
+          },
+          sections: {
+            generalInfo: "General Information",
+            pricing: "Service Prices",
+            about: "About the Master",
+            contact: "Contact the Master",
+          },
+          labels: {
+            age: "Age",
+            category: "Category",
+            address: "Address",
+            contactTime: "Available Time",
+            salary: "Salary",
+            files: "Number of files",
+            postDate: "Posted on",
           },
         },
       },

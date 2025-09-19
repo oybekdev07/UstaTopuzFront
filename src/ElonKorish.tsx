@@ -12,6 +12,7 @@ import {
 } from "react-icons/bs";
 import { MdWork, MdAttachFile, MdCalendarToday } from "react-icons/md";
 import { FaTelegram } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
 
 interface ElonData {
   ism: string;
@@ -34,10 +35,11 @@ export default function ElonKorish() {
   const [elon, setElon] = useState<ElonData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!id) {
-      setError("ID topilmadi");
+      setError(t("errors.idNotFound"));
       setLoading(false);
       return;
     }
@@ -49,18 +51,18 @@ export default function ElonKorish() {
         if (docSnap.exists()) {
           setElon(docSnap.data() as ElonData);
         } else {
-          setError("Usta profili topilmadi");
+          setError(t("errors.notFound"));
         }
       } catch (error) {
         console.error("Error fetching elon:", error);
-        setError("Ma'lumotlarni yuklashda xatolik");
+        setError(t("errors.fetchFailed"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchElon();
-  }, [id]);
+  }, [id, t]);
 
   if (loading)
     return (
@@ -97,8 +99,8 @@ export default function ElonKorish() {
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <div className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-sm font-medium">
-                  <span className="font-semibold">{elon.tajriba}</span> yil
-                  tajriba
+                  <span className="font-semibold">{elon.tajriba}</span>{" "}
+                  {t("general.yearsOfExperience")}
                 </div>
               </div>
             </div>
@@ -110,7 +112,7 @@ export default function ElonKorish() {
               className="flex items-center justify-center gap-2 px-5 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
             >
               <BsFillTelephoneFill className="text-lg" />
-              Qo'ng'iroq qilish
+              {t("buttons.call")}
             </a>
 
             <a
@@ -131,7 +133,7 @@ export default function ElonKorish() {
         {/* Chap ustun */}
         <div className="bg-white rounded-xl shadow-md p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-            Umumiy ma'lumotlar
+            {t("sections.generalInfo")}
           </h2>
 
           <div className="space-y-4">
@@ -140,8 +142,10 @@ export default function ElonKorish() {
                 <BsPerson className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Yosh</p>
-                <p className="font-medium">{elon.yosh} yosh</p>
+                <p className="text-sm text-gray-500">{t("labels.age")}</p>
+                <p className="font-medium">
+                  {elon.yosh} {t("general.ageUnit")}
+                </p>
               </div>
             </div>
 
@@ -150,7 +154,7 @@ export default function ElonKorish() {
                 <MdWork className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Kategoriya</p>
+                <p className="text-sm text-gray-500">{t("labels.category")}</p>
                 <p className="font-medium">{elon.kategoriya}</p>
               </div>
             </div>
@@ -160,7 +164,7 @@ export default function ElonKorish() {
                 <BsGeoAlt className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Manzil</p>
+                <p className="text-sm text-gray-500">{t("labels.address")}</p>
                 <p className="font-medium">{elon.manzil}</p>
               </div>
             </div>
@@ -170,7 +174,9 @@ export default function ElonKorish() {
                 <BsClock className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Murojaat qilish vaqti</p>
+                <p className="text-sm text-gray-500">
+                  {t("labels.contactTime")}
+                </p>
                 <p className="font-medium">{elon.murojaatVaqti}</p>
               </div>
             </div>
@@ -180,7 +186,7 @@ export default function ElonKorish() {
         {/* O'ng ustun */}
         <div className="bg-white rounded-xl shadow-md p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4 pb-2 border-b">
-            Xizmat narxlari
+            {t("sections.pricing")}
           </h2>
 
           <div className="space-y-4">
@@ -189,7 +195,7 @@ export default function ElonKorish() {
                 <BsCashCoin className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Ish haqi</p>
+                <p className="text-sm text-gray-500">{t("labels.salary")}</p>
                 <p className="font-medium">{elon.narx} so'm</p>
               </div>
             </div>
@@ -199,8 +205,10 @@ export default function ElonKorish() {
                 <MdAttachFile className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Fayllar soni</p>
-                <p className="font-medium">{elon.fayl_soni} ta</p>
+                <p className="text-sm text-gray-500">{t("labels.files")}</p>
+                <p className="font-medium">
+                  {elon.fayl_soni} {t("general.filesUnit")}
+                </p>
               </div>
             </div>
 
@@ -209,11 +217,11 @@ export default function ElonKorish() {
                 <MdCalendarToday className="text-lg" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">Elon joylangan sana</p>
+                <p className="text-sm text-gray-500">{t("labels.postDate")}</p>
                 <p className="font-medium">
                   {elon.createdAt?.toDate
                     ? elon.createdAt.toDate().toLocaleDateString("uz-UZ")
-                    : "Ma'lumot yo'q"}
+                    : t("general.noData")}
                 </p>
               </div>
             </div>
@@ -221,18 +229,18 @@ export default function ElonKorish() {
         </div>
       </div>
 
-      {/* Bio va qo'shimcha ma'lumotlar */}
+      {/* Bio */}
       <div className="bg-white rounded-xl shadow-md p-6 mb-6">
         <h2 className="text-lg font-semibold text-gray-800 mb-4">
-          Usta haqida
+          {t("sections.about")}
         </h2>
         <p className="text-gray-700 leading-relaxed">{elon.bio}</p>
       </div>
 
-      {/* Kontakt tugmalari pastki qismida */}
+      {/* Kontakt tugmalari */}
       <div className="bg-blue-50 rounded-xl p-6 text-center">
         <h3 className="text-lg font-medium text-gray-800 mb-4">
-          Ustaga bog'lanish
+          {t("sections.contact")}
         </h3>
         <div className="flex flex-col sm:flex-row justify-center gap-4">
           <a
