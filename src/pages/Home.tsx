@@ -237,7 +237,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   // ismni 10 ta harfdan keyin bo'lib chiqaramiz
   const formatName = (name: string) => {
@@ -362,7 +362,6 @@ export default function Home() {
   // Firestore'dagi kategoriya nomlarini tilga moslab filter qilish
   const getLocalizedCategoryFilter = (categoryName: string) => {
     // Hozirgi til
-    const currentLanguage = i18n.language;
 
     // Kategoriya nomlarini tilga qarab qidirish
     const categoryMappings: Record<string, Record<string, string>> = {
