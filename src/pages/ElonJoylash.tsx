@@ -12,6 +12,7 @@ import {
 import { TbCategoryPlus } from "react-icons/tb";
 import { Plus } from "lucide-react";
 import axios from "axios";
+import { toast } from "sonner";
 
 type Kategoriya = {
   key: string;
@@ -110,7 +111,7 @@ export default function ElonJoylash() {
 
   const handleSubmit = async () => {
     if (!currentUser) {
-      alert(t("alert.loginRequired") || "Avval tizimga kiring");
+      toast.error(t("alert.loginRequired") || "Avval tizimga kiring");
       return;
     }
 
@@ -128,7 +129,7 @@ export default function ElonJoylash() {
       !telegram.trim() ||
       !selectedKategoriya
     ) {
-      alert(
+      toast.warning(
         t("alert.fillAllFields") || "Iltimos barcha maydonlarni to'ldiring"
       );
       return;
@@ -161,7 +162,7 @@ export default function ElonJoylash() {
 
       const ref = await addDoc(collection(db, "ustalar"), docData);
       console.log("Hujjat qo'shildi ID:", ref.id);
-      alert(t("alert.success") || "Elon muvaffaqiyatli joylandi!");
+      toast.success(t("alert.success") || "Elon muvaffaqiyatli joylandi!");
 
       // form tozalash
       setManzil("");
@@ -181,7 +182,7 @@ export default function ElonJoylash() {
       setFileList([]);
     } catch (err: any) {
       console.error("Submit error:", err);
-      alert("Xatolik: " + (err?.message || err));
+      toast.error("Xatolik: " + (err?.message || err));
     } finally {
       setUploading(false);
     }

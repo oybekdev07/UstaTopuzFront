@@ -5,6 +5,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../../firebase/config";
 import ProfileSidebar from "./ProfileSidebar";
+import { toast } from "sonner";
 
 interface FormData {
   firstName: string;
@@ -62,9 +63,22 @@ function PersonalInformation() {
     };
 
   const handleSave = async () => {
-    if (!userId) return; // foydalanuvchi bo'lmasa saqlamaymiz
-    await setDoc(doc(db, "users", userId), formData, { merge: true });
-    setIsEditing(false);
+    if (!userId) {
+      toast.error(t("personalInfo.alert.noUser") || "Foydalanuvchi topilmadi");
+      return;
+    }
+
+    try {
+      await setDoc(doc(db, "users", userId), formData, { merge: true });
+      setIsEditing(false);
+      toast.success(t("personalInfo.alert.saved") || "Ma'lumotlar saqlandi!");
+    } catch (err: any) {
+      console.error("Xatolik:", err);
+      toast.error(
+        t("personalInfo.alert.error") ||
+          "Xatolik yuz berdi, qayta urinib ko‘ring"
+      );
+    }
   };
 
   const formFields = [

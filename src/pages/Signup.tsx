@@ -2,8 +2,11 @@ import React, { useState } from "react";
 import { Eye, EyeOff, Mail, User, Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
+import { toast } from "sonner"; // ✅ Sonner toast
+import { useTranslation } from "react-i18next"; // ✅ i18n
 
 const Signup = () => {
+  const { t } = useTranslation(); // i18n hook
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -14,7 +17,6 @@ const Signup = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const { signup } = useAuth();
@@ -30,15 +32,15 @@ const Signup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
 
-    // Validatsiya
     if (formData.password !== formData.confirmPassword) {
-      return setError("Parollar mos kelmadi");
+      toast.error(t("auth.errors.passwordMismatch"));
+      return;
     }
 
     if (!formData.agreeToTerms) {
-      return setError("Shartlar va sharoitlarga rozilik bildirishingiz kerak");
+      toast.error(t("auth.errors.terms"));
+      return;
     }
 
     setLoading(true);
@@ -50,9 +52,10 @@ const Signup = () => {
         formData.firstName,
         formData.lastName
       );
+      toast.success(t("auth.success.register")); // ✅ Toast success
       navigate("/");
     } catch (error: any) {
-      setError(error.message);
+      toast.error(error.message || t("auth.errors.general")); // ✅ Toast error
     }
 
     setLoading(false);
@@ -64,18 +67,10 @@ const Signup = () => {
         <div className="p-8">
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-gray-800 mb-2">
-              Hisob yarating
+              {t("auth.registerTitle")}
             </h1>
-            <p className="text-gray-600">
-              Xizmatimizdan foydalanish uchun ro'yxatdan o'ting
-            </p>
+            <p className="text-gray-600">{t("auth.registerSubtitle")}</p>
           </div>
-
-          {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-              {error}
-            </div>
-          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
@@ -84,7 +79,7 @@ const Signup = () => {
                   htmlFor="firstName"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  Ism
+                  {t("auth.firstName")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -98,7 +93,7 @@ const Signup = () => {
                     value={formData.firstName}
                     onChange={handleChange}
                     className="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                    placeholder="Ismingiz"
+                    placeholder={t("auth.firstNamePlaceholder") || ""}
                   />
                 </div>
               </div>
@@ -108,7 +103,7 @@ const Signup = () => {
                   htmlFor="lastName"
                   className="block text-sm font-medium text-gray-700 mb-1"
                 >
-                  Familiya
+                  {t("auth.lastName")}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -122,7 +117,7 @@ const Signup = () => {
                     value={formData.lastName}
                     onChange={handleChange}
                     className="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                    placeholder="Familiyangiz"
+                    placeholder={t("auth.lastNamePlaceholder") || ""}
                   />
                 </div>
               </div>
@@ -133,7 +128,7 @@ const Signup = () => {
                 htmlFor="email"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Elektron pochta
+                {t("auth.email")}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -147,7 +142,7 @@ const Signup = () => {
                   value={formData.email}
                   onChange={handleChange}
                   className="pl-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                  placeholder="siz@example.com"
+                  placeholder="you@example.com"
                 />
               </div>
             </div>
@@ -157,7 +152,7 @@ const Signup = () => {
                 htmlFor="password"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Parol
+                {t("auth.password")}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -171,7 +166,7 @@ const Signup = () => {
                   value={formData.password}
                   onChange={handleChange}
                   className="pl-10 pr-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                  placeholder="Kamida 8 ta belgi"
+                  placeholder={t("auth.passwordMinLength") || ""}
                 />
                 <button
                   type="button"
@@ -192,7 +187,7 @@ const Signup = () => {
                 htmlFor="confirmPassword"
                 className="block text-sm font-medium text-gray-700 mb-1"
               >
-                Parolni tasdiqlang
+                {t("auth.confirmPassword")}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -206,7 +201,7 @@ const Signup = () => {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   className="pl-10 pr-10 w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
-                  placeholder="Parolingizni takrorlang"
+                  placeholder={t("auth.confirmPasswordPlaceholder") || ""}
                 />
                 <button
                   type="button"
@@ -236,11 +231,10 @@ const Signup = () => {
                 htmlFor="agreeToTerms"
                 className="ml-2 block text-sm text-gray-700"
               >
-                Men{" "}
+                {t("auth.agreeToTerms")}{" "}
                 <a href="#" className="text-indigo-600 hover:text-indigo-500">
-                  shartlar va sharoitlar
-                </a>{" "}
-                bilan tanishdim va ularga roziman
+                  {t("auth.termsAndConditions")}
+                </a>
               </label>
             </div>
 
@@ -249,18 +243,18 @@ const Signup = () => {
               type="submit"
               className="w-full bg-indigo-600 text-white py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition font-medium disabled:opacity-50"
             >
-              {loading ? "Yuklanmoqda..." : "Ro'yxatdan o'tish"}
+              {loading ? t("auth.loading") : t("auth.registerButton")}
             </button>
           </form>
 
           <div className="mt-6 text-center">
             <p className="text-gray-600">
-              Allaqachon hisobingiz bormi?{" "}
+              {t("auth.haveAccount")}{" "}
               <Link
                 to="/login"
                 className="font-medium text-indigo-600 hover:text-indigo-500"
               >
-                Tizimga kirish
+                {t("auth.loginHere")}
               </Link>
             </p>
           </div>

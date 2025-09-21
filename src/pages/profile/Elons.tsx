@@ -16,6 +16,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "../../firebase/config";
+import { toast } from "sonner";
 
 interface ElonData {
   id: string;
@@ -99,16 +100,15 @@ function Elons() {
   };
 
   // Handle delete
+  // Handle delete
   const handleDelete = async (id: string) => {
-    if (!window.confirm(t("elons.alerts.deleteConfirm"))) return;
-
     try {
       await deleteDoc(doc(db, "ustalar", id));
       setElons(elons.filter((elon) => elon.id !== id));
-      alert(t("elons.alerts.deleteSuccess"));
+      toast.success(t("elons.alerts.deleteSuccess") || "E'lon o‘chirildi!");
     } catch (error) {
       console.error(t("elons.errors.deleteError"), error);
-      alert(t("elons.alerts.deleteError"));
+      toast.error(t("elons.alerts.deleteError") || "Xatolik yuz berdi");
     }
   };
 
@@ -137,7 +137,6 @@ function Elons() {
       setFormData({ ...formData, [field]: e.target.value });
     };
 
-  // Handle save
   const handleSave = async () => {
     if (!editingElon || !currentUser) return;
     try {
@@ -149,10 +148,10 @@ function Elons() {
         )
       );
       setEditingElon(null);
-      alert(t("elons.alerts.updateSuccess"));
+      toast.success(t("elons.alerts.updateSuccess") || "E'lon yangilandi!");
     } catch (error) {
       console.error(t("elons.errors.updateError"), error);
-      alert(t("elons.alerts.updateError"));
+      toast.error(t("elons.alerts.updateError") || "Xatolik yuz berdi");
     }
   };
 

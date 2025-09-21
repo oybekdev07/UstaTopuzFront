@@ -285,6 +285,11 @@ i18n
                 placeholder: "@yourusername",
               },
             },
+            alert: {
+              noUser: "Foydalanuvchi topilmadi",
+              saved: "Ma'lumotlar saqlandi!",
+              error: "Xatolik yuz berdi, qayta urinib ko‘ring",
+            },
           },
           elons: {
             title: "E'lonlarim",
@@ -427,6 +432,50 @@ i18n
                 "Vip belgisi va reklama",
               ],
               buttonText: "Sotib Olish",
+            },
+          },
+          auth: {
+            loginTitle: "Tizimga kirish",
+            registerTitle: "Hisob yarating",
+            loginSubtitle: "Xizmatimizdan foydalanish uchun kiring",
+            registerSubtitle:
+              "Xizmatimizdan foydalanish uchun ro'yxatdan o'ting",
+
+            firstName: "Ism",
+            lastName: "Familiya",
+            firstNamePlaceholder: "Ismingiz",
+            lastNamePlaceholder: "Familiyangiz",
+
+            email: "Elektron pochta",
+            password: "Parol",
+            confirmPassword: "Parolni tasdiqlang",
+            passwordPlaceholder: "Parolingiz",
+            passwordMinLength: "Kamida 8 ta belgi",
+            confirmPasswordPlaceholder: "Parolingizni takrorlang",
+
+            rememberMe: "Eslab qolish",
+            forgotPassword: "Parolni unutdingizmi?",
+
+            agreeToTerms: "Men",
+            termsAndConditions: "shartlar va sharoitlar",
+
+            loading: "Yuklanmoqda...",
+            loginButton: "Tizimga kirish",
+            registerButton: "Ro'yxatdan o'tish",
+
+            noAccount: "Hali hisobingiz yo'qmi?",
+            haveAccount: "Allaqachon hisobingiz bormi?",
+            registerHere: "Hisob yaratish",
+            loginHere: "Tizimga kirish",
+
+            success: {
+              login: "Muvaffaqiyatli kirdingiz!",
+              register: "Hisob muvaffaqiyatli yaratildi!",
+            },
+            errors: {
+              passwordMismatch: "Parollar mos kelmadi",
+              general: "Xatolik yuz berdi. Qayta urinib ko‘ring.",
+              terms: "Shartlar va sharoitlarga rozilik bildirishingiz kerak",
             },
           },
         },
@@ -702,6 +751,11 @@ i18n
                 placeholder: "@yourusername",
               },
             },
+            alert: {
+              noUser: "Пользователь не найден",
+              saved: "Данные сохранены!",
+              error: "Произошла ошибка, попробуйте еще раз.",
+            },
           },
           elons: {
             title: "Мои объявления",
@@ -844,6 +898,49 @@ i18n
                 "Vip-значок и реклама",
               ],
               buttonText: "Купить",
+            },
+          },
+          auth: {
+            loginTitle: "Вход в систему",
+            registerTitle: "Создать аккаунт",
+            loginSubtitle: "Войдите, чтобы воспользоваться нашим сервисом",
+            registerSubtitle:
+              "Зарегистрируйтесь, чтобы воспользоваться нашим сервисом",
+
+            firstName: "Имя",
+            lastName: "Фамилия",
+            firstNamePlaceholder: "Ваше имя",
+            lastNamePlaceholder: "Ваша фамилия",
+
+            email: "Электронная почта",
+            password: "Пароль",
+            confirmPassword: "Подтвердите пароль",
+            passwordPlaceholder: "Ваш пароль",
+            passwordMinLength: "Минимум 8 символов",
+            confirmPasswordPlaceholder: "Повторите пароль",
+
+            rememberMe: "Запомнить меня",
+            forgotPassword: "Забыли пароль?",
+
+            agreeToTerms: "Я согласен с",
+            termsAndConditions: "условиями использования",
+
+            loading: "Загрузка...",
+            loginButton: "Войти",
+            registerButton: "Зарегистрироваться",
+
+            noAccount: "Еще нет аккаунта?",
+            haveAccount: "Уже есть аккаунт?",
+            registerHere: "Создать аккаунт",
+            loginHere: "Войти",
+
+            success: {
+              login: "Вы успешно вошли!",
+              register: "Аккаунт успешно создан!",
+            },
+            errors: {
+              passwordMismatch: "Пароли не совпадают",
+              general: "Произошла ошибка. Попробуйте снова.",
             },
           },
         },
@@ -1116,6 +1213,11 @@ i18n
                 placeholder: "@yourusername",
               },
             },
+            alert: {
+              noUser: "User not found",
+              saved: "Data saved!",
+              error: "An error occurred, please try again.",
+            },
           },
           elons: {
             title: "My Ads",
@@ -1258,6 +1360,48 @@ i18n
                 "Vip badge and advertising",
               ],
               buttonText: "Buy Now",
+            },
+          },
+          auth: {
+            loginTitle: "Login",
+            registerTitle: "Create Account",
+            loginSubtitle: "Sign in to use our service",
+            registerSubtitle: "Register to use our service",
+
+            firstName: "First Name",
+            lastName: "Last Name",
+            firstNamePlaceholder: "Your first name",
+            lastNamePlaceholder: "Your last name",
+
+            email: "Email",
+            password: "Password",
+            confirmPassword: "Confirm Password",
+            passwordPlaceholder: "Your password",
+            passwordMinLength: "At least 8 characters",
+            confirmPasswordPlaceholder: "Repeat your password",
+
+            rememberMe: "Remember me",
+            forgotPassword: "Forgot password?",
+
+            agreeToTerms: "I agree to the",
+            termsAndConditions: "terms and conditions",
+
+            loading: "Loading...",
+            loginButton: "Login",
+            registerButton: "Register",
+
+            noAccount: "Don’t have an account?",
+            haveAccount: "Already have an account?",
+            registerHere: "Register here",
+            loginHere: "Login here",
+
+            success: {
+              login: "Logged in successfully!",
+              register: "Account created successfully!",
+            },
+            errors: {
+              passwordMismatch: "Passwords do not match",
+              general: "An error occurred. Please try again.",
             },
           },
         },
