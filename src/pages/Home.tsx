@@ -1,20 +1,222 @@
-import { FC, InputHTMLAttributes, useEffect, useState } from "react";
-import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
+import React, {
+  useRef,
+  useState,
+  useEffect,
+  FC,
+  InputHTMLAttributes,
+} from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { FiHeart } from "react-icons/fi";
+import { RiLogoutCircleRLine, RiMedalLine } from "react-icons/ri";
+import { TfiClipboard, TfiCreditCard, TfiUser } from "react-icons/tfi";
+import { useAuth } from "../context/AuthContext";
+import { db } from "../firebase/config";
 import {
+  doc,
+  updateDoc,
+  collection,
+  getDocs,
+  getDoc,
+  setDoc,
   arrayRemove,
   arrayUnion,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
 } from "firebase/firestore";
-import { auth, db } from "../firebase/config";
-import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import axios from "axios";
+import { Star, Search, Heart, Phone, MapPin } from "lucide-react";
+import { auth } from "../firebase/config";
 
-/* BUTTON */
+const IMGBB_API_KEY = "949369692e037ce08b224819cc59c30d";
+
+// ProfileSidebar Komponenti
+export const ProfileSidebar: React.FC = () => {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const { userData, logout, refreshUserData } = useAuth();
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState(
+    userData?.avatar || "/default-avatar.png"
+  );
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error(t("profileSidebar.logoutError"), error);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  // ImgBB ga rasm yuklash funksiyasi
+  const uploadFileToImgbb = async (file: File): Promise<string> => {
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const res = await axios.post(
+        `https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      if (res.data && res.data.data && res.data.data.url) {
+        return res.data.data.url;
+      } else {
+        throw new Error("ImgBB: response missing url");
+      }
+    } catch (error: any) {
+      console.error("Rasm yuklashda xato:", error);
+      throw new Error(
+        `ImgBB upload failed: ${error.response?.status || error.message}`
+      );
+    }
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!userData?.uid || !e.target.files?.[0]) return;
+    const file = e.target.files[0];
+    setUploading(true);
+
+    try {
+      // 1) Rasmni ImgBB ga yuklash
+      const downloadURL = await uploadFileToImgbb(file);
+
+      // 2) Firestore ga yangi avatar URL ni saqlash
+      await updateDoc(doc(db, "users", userData.uid), {
+        avatar: downloadURL,
+      });
+
+      // 3) Local state ni yangilash
+      setAvatarUrl(downloadURL);
+
+      // 4) User ma'lumotlarini yangilash
+      if (refreshUserData) {
+        refreshUserData();
+      }
+    } catch (error) {
+      console.error(t("profileSidebar.uploadError"), error);
+      alert(t("profileSidebar.uploadError") || "Rasm yuklashda xatolik");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const menuItems = [
+    {
+      label: t("profileSidebar.menu.personalInfo"),
+      icon: <TfiUser />,
+      to: "/personalInformation",
+    },
+    {
+      label: t("profileSidebar.menu.myAds"),
+      icon: <TfiClipboard />,
+      to: "/elons",
+    },
+    {
+      label: t("profileSidebar.menu.favoriteAds"),
+      icon: <FiHeart />,
+      to: "/favorites",
+    },
+    {
+      label: t("profileSidebar.menu.tariffs"),
+      icon: <TfiCreditCard />,
+      to: "/tariffs",
+    },
+    {
+      label: t("profileSidebar.menu.rating"),
+      icon: <RiMedalLine />,
+      to: "/reyting",
+    },
+    {
+      label: t("profileSidebar.menu.logout"),
+      icon: <RiLogoutCircleRLine />,
+      onClick: handleLogout,
+    },
+  ];
+
+  const getIsActive = (itemTo?: string) => location.pathname === itemTo;
+
+  return (
+    <div className="w-full lg:w-[320px] lg:rounded-2xl overflow-hidden border border-[#AAB2BD] shadow">
+      {/* Yuqori qism */}
+      <div className="bg-gradient-to-r from-[#009966] to-[#66cc99] h-28 relative flex justify-center items-center rounded-b-[20px]">
+        <div className="absolute bottom-[-40px] flex flex-col items-center">
+          <div className="relative">
+            <img
+              src={avatarUrl}
+              alt={t("profileSidebar.avatarAlt")}
+              onClick={handleAvatarClick}
+              className="w-20 h-20 rounded-full border-4 border-white object-cover cursor-pointer hover:opacity-80 transition"
+              onError={(e) => {
+                // Agar rasm yuklanmasa, default rasmni ko'rsatish
+                e.currentTarget.src = "/default-avatar.png";
+              }}
+            />
+            {uploading && (
+              <div className="absolute inset-0 bg-black bg-opacity-50 rounded-full flex items-center justify-center">
+                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
+              </div>
+            )}
+          </div>
+          <input
+            type="file"
+            accept="image/*"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        </div>
+      </div>
+
+      {/* Kontent */}
+      <div className="mt-12 pb-6">
+        {/* Ism va telefon raqam */}
+        <div className="flex flex-col items-center mb-4">
+          <h2 className="text-center text-lg font-semibold text-[#0F172B]">
+            {userData?.firstName || ""} {userData?.lastName || ""}
+          </h2>
+          {userData?.phone && (
+            <p className="text-[18px] text-gray-600 mt-1 font-semibold">
+              {userData.phone}
+            </p>
+          )}
+        </div>
+
+        {/* Menyu */}
+        <div className="flex flex-col divide-y divide-gray-200">
+          {menuItems.map((item) => {
+            const Wrapper: React.ElementType = item.to ? Link : "button";
+            return (
+              <Wrapper
+                key={item.label}
+                {...(item.to ? { to: item.to } : { onClick: item.onClick })}
+                className={`flex items-center gap-3 px-4 py-3 w-full text-sm font-medium transition-colors ${
+                  getIsActive(item.to)
+                    ? "bg-[#E6F4F1] text-[#009966]"
+                    : "text-[#0F172B] hover:bg-gray-50"
+                }`}
+              >
+                <span className="text-lg">{item.icon}</span>
+                <span>{item.label}</span>
+              </Wrapper>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* TUGMA */
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "default" | "ghost" | "secondary";
 }
@@ -62,7 +264,7 @@ export const Input: FC<InputProps> = ({
   </div>
 );
 
-/* CATEGORY */
+/* KATEGORIYA */
 interface CategoryProps {
   name: string;
   icon: string;
@@ -101,7 +303,7 @@ export const Category: FC<CategoryProps> = ({
   </div>
 );
 
-/* MASTER CARD */
+/* MASTER KARTASI */
 interface MasterCardProps {
   avatarUrl: string;
   name: string | JSX.Element;
@@ -116,6 +318,7 @@ interface MasterCardProps {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   masterId: string;
+  uid?: string; // Yangi qo'shilgan: foydalanuvchi ID si
 }
 
 export const MasterCard: FC<MasterCardProps> = ({
@@ -131,14 +334,52 @@ export const MasterCard: FC<MasterCardProps> = ({
   onOrder,
   isFavorite = false,
   onToggleFavorite,
+  uid, // Yangi qo'shilgan: foydalanuvchi ID si
 }) => {
   const { t } = useTranslation();
   const fullStars = Math.floor(rating);
   const hasHalf = rating - fullStars >= 0.5;
 
+  // Avatar yangilanishlarini qo'llab-quvvatlash uchun holat
+  const [currentAvatar, setCurrentAvatar] = useState(avatarUrl);
+  const [usersData, setUsersData] = useState<Record<string, any>>({});
+
+  // Foydalanuvchi ma'lumotlarini yuklash
+  useEffect(() => {
+    const fetchUsersData = async () => {
+      try {
+        const usersSnapshot = await getDocs(collection(db, "users"));
+        const usersDataMap: Record<string, any> = {};
+        usersSnapshot.forEach((doc) => {
+          usersDataMap[doc.id] = doc.data();
+        });
+        setUsersData(usersDataMap);
+      } catch (error) {
+        console.error("Foydalanuvchi ma'lumotlarini yuklashda xato:", error);
+      }
+    };
+
+    fetchUsersData();
+  }, []);
+
+  // Avatar URL ni yangilash
+  useEffect(() => {
+    // Agar uid mavjud bo'lsa va ushbu foydalanuvchining yangi avatari bo'lsa
+    if (uid && usersData[uid] && usersData[uid].avatar) {
+      setCurrentAvatar(usersData[uid].avatar);
+    } else {
+      setCurrentAvatar(avatarUrl);
+    }
+  }, [uid, usersData, avatarUrl]);
+
+  // Rasm yuklanmagan taqdirda ishlovchi funksiya
+  const handleImageError = () => {
+    setCurrentAvatar("/default-avatar.png");
+  };
+
   return (
     <div className="border border-gray-300 rounded-xl p-4 sm:p-6 relative bg-white w-full max-w-md mx-auto sm:max-w-full cursor-pointer">
-      {/* ACTION BUTTONS */}
+      {/* Harakat tugmalari */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col gap-3 space-x-2">
         <button className="w-8 h-8 sm:w-10 sm:h-10 bg-orange-500 rounded-full flex items-center justify-center text-white hover:bg-orange-600 cursor-pointer">
           <a href={`tel:${phone}`}>
@@ -161,12 +402,13 @@ export const MasterCard: FC<MasterCardProps> = ({
           />
         </button>
       </div>
-      {/* INFO */}
+      {/* Ma'lumotlar */}
       <div className="flex items-center space-x-3 sm:space-x-4 mb-3 sm:mb-4">
         <img
-          src={avatarUrl}
+          src={currentAvatar}
           alt={typeof name === "string" ? name : "avatar"}
           className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full object-cover"
+          onError={handleImageError}
         />
         <div className="flex-1 min-w-0">
           <p className="text-base sm:text-lg font-semibold text-gray-900 whitespace-pre-line">
@@ -230,8 +472,8 @@ export const MasterCard: FC<MasterCardProps> = ({
   );
 };
 
-/* HOME PAGE */
-export default function Home() {
+/* UY SAHIFASI */
+const Home: React.FC = () => {
   const [elonlar, setElonlar] = useState<any[]>([]);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [search, setSearch] = useState("");
@@ -239,7 +481,10 @@ export default function Home() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  // ismni 10 ta harfdan keyin bo'lib chiqaramiz
+  // Foydalanuvchi ma'lumotlarini yangi avatarlar uchun olish
+  const [usersData, setUsersData] = useState<Record<string, any>>({});
+
+  // Ismni formatlash
   const formatName = (name: string) => {
     if (name.length > 21) {
       return (
@@ -263,12 +508,20 @@ export default function Home() {
         });
         setElonlar(data);
 
+        // Foydalanuvchi ma'lumotlarini ham yuklash
+        const usersSnapshot = await getDocs(collection(db, "users"));
+        const usersDataMap: Record<string, any> = {};
+        usersSnapshot.forEach((doc) => {
+          usersDataMap[doc.id] = doc.data();
+        });
+        setUsersData(usersDataMap);
+
         // localStorage ga saqlash
         data.forEach((master) => {
           localStorage.setItem(`master_${master.id}`, JSON.stringify(master));
         });
       } catch (error) {
-        console.error("Error fetching ustalar:", error);
+        console.error("Ustalar ma'lumotlarini yuklashda xato:", error);
       }
     };
     getDocuments();
@@ -322,7 +575,7 @@ export default function Home() {
         setFavorites([masterId]);
       }
     } catch (error) {
-      console.error("Error toggling favorite:", error);
+      console.error("Sevimlilarga qo'shishda xato:", error);
     }
   };
 
@@ -331,7 +584,7 @@ export default function Home() {
     return t(`categories.${categoryKey}`);
   };
 
-  // Kategoriya tanlashda ishlatiladigan asosiy kategoriya kalitlari
+  // Asosiy kategoriya kalitlari
   const categoryKeys = [
     "construction",
     "electricPlumbing",
@@ -343,7 +596,7 @@ export default function Home() {
     "techGadgets",
   ];
 
-  // Kategoriya rasmlari uchun to'g'ri yo'llar
+  // Kategoriya rasmlari uchun yo'llar
   const getCategoryIconPath = (categoryKey: string) => {
     const iconMap: Record<string, string> = {
       construction: "/profil.png",
@@ -359,11 +612,8 @@ export default function Home() {
     return iconMap[categoryKey] || `/images/categories/${categoryKey}.svg`;
   };
 
-  // Firestore'dagi kategoriya nomlarini tilga moslab filter qilish
+  // Kategoriya filterini tilga moslab sozlash
   const getLocalizedCategoryFilter = (categoryName: string) => {
-    // Hozirgi til
-
-    // Kategoriya nomlarini tilga qarab qidirish
     const categoryMappings: Record<string, Record<string, string>> = {
       construction: {
         uz: "Qurilish va ta'mirlash",
@@ -407,18 +657,26 @@ export default function Home() {
       },
     };
 
-    // Tanlangan kategoriya nomiga mos keladigan asosiy kategoriya kalitini topish
+    // Mos keladigan kategoriya kalitini topish
     const matchedCategoryKey = Object.keys(categoryMappings).find((key) =>
       Object.values(categoryMappings[key]).includes(categoryName)
     );
 
     if (matchedCategoryKey) {
-      // Agar kategoriya topilsa, barcha tillardagi nomlarini qaytarish
       return Object.values(categoryMappings[matchedCategoryKey]);
     }
 
-    // Agar mos kelmasa, faqat berilgan nomni qaytarish
     return [categoryName];
+  };
+
+  // To'g'ri avatar URL ni olish funksiyasi
+  const getAvatarUrl = (master: any) => {
+    // Agar masterda uid maydoni bo'lsa va ushbu foydalanuvchining yangi avatari bo'lsa
+    if (master.uid && usersData[master.uid] && usersData[master.uid].avatar) {
+      return usersData[master.uid].avatar;
+    }
+    // Aks holda masterdagi avatarUrl dan foydalanish
+    return master.avatarUrl || "/default-avatar.png";
   };
 
   const filteredElonlar = elonlar.filter((e) => {
@@ -436,11 +694,8 @@ export default function Home() {
       (e.kategoriya &&
         getLocalizedCategoryFilter(selectedCategory).some(
           (category: string) => {
-            // Firestore'dagi kategoriya nomini to'g'ri solishtirish
             const categoryLower = category.toLowerCase();
             const eCategoryLower = e.kategoriya.toLowerCase();
-
-            // Kategoriya nomlarini qisman solishtirish
             return (
               eCategoryLower.includes(categoryLower) ||
               categoryLower.includes(eCategoryLower)
@@ -454,7 +709,7 @@ export default function Home() {
   return (
     <div className="bg-gradient-to-b min-h-screen">
       <div className="text-gray-900">
-        {/* HERO */}
+        {/* HERO QISMI */}
         <section>
           <div className="py-6 lg:py-12 px-4 grid lg:grid-cols-2 gap-6 lg:gap-8 items-center mx-auto max-w-7xl">
             <div className="order-2 lg:order-1">
@@ -495,7 +750,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* CATEGORIES */}
+        {/* KATEGORIYALAR */}
         <section id="categories" className="bg-gray-50 py-8 lg:py-12">
           <div className="mx-auto max-w-7xl px-4">
             <div className="text-center">
@@ -524,7 +779,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ANNOUNCEMENTS */}
+        {/* ELONLAR */}
         <section className="bg-gray-50 py-8 lg:py-12">
           <div className="mx-auto max-w-7xl px-4 flex flex-col items-center">
             <h2 className="text-2xl font-bold mb-6 text-center">
@@ -536,7 +791,7 @@ export default function Home() {
                   return (
                     <MasterCard
                       key={e.id || Math.random()}
-                      avatarUrl={e.avatarUrl || "/images/ruslan.jpg"}
+                      avatarUrl={getAvatarUrl(e)}
                       name={formatName(e.ism)}
                       rating={e.rating || 4.8}
                       experience={e.tajriba}
@@ -550,6 +805,7 @@ export default function Home() {
                       priceRange={e.narx}
                       phone={e.phone}
                       masterId={e.id}
+                      uid={e.uid} // Yangi qo'shilgan: foydalanuvchi ID si
                       isFavorite={favorites.includes(e.id)}
                       onToggleFavorite={() => toggleFavorite(e.id)}
                       onOrder={() => navigate(`/ElonKorish/${e.id}`)}
@@ -567,4 +823,6 @@ export default function Home() {
       </div>
     </div>
   );
-}
+};
+
+export default Home;

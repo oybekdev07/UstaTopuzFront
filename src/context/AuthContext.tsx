@@ -32,6 +32,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<any>;
   logout: () => Promise<void>;
   loading: boolean;
+  refreshUserData: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -44,6 +45,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const refreshUserData = async () => {
+    if (auth.currentUser) {
+      await auth.currentUser.reload();
+      setCurrentUser(auth.currentUser);
+    }
+  };
 
   async function signup(
     email: string,
@@ -108,7 +116,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ currentUser, userData, signup, login, logout, loading }}
+      value={{
+        currentUser,
+        userData,
+        signup,
+        login,
+        logout,
+        loading,
+        refreshUserData,
+      }}
     >
       {!loading && children}
     </AuthContext.Provider>

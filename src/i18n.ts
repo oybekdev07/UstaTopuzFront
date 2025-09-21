@@ -167,6 +167,7 @@ i18n
             pricing: "Xizmat narxlari",
             about: "Usta haqida",
             contact: "Ustaga bog'lanish",
+            photos: "Ustaning Ishlari",
           },
           labels: {
             age: "Yosh",
@@ -583,6 +584,7 @@ i18n
             pricing: "Цены на услуги",
             about: "О мастере",
             contact: "Связаться с мастером",
+            photos: "Работы Мастера",
           },
           labels: {
             age: "Возраст",
@@ -996,6 +998,7 @@ i18n
             pricing: "Service Prices",
             about: "About the Master",
             contact: "Contact the Master",
+            photos: "Works of the Master",
           },
           labels: {
             age: "Age",

@@ -197,7 +197,7 @@ export default function ElonKorish() {
           </h2>
 
           {/* Slayder */}
-          <div className="relative w-full h-80 bg-gray-100 rounded-lg overflow-hidden mb-4">
+          <div className="relative w-full h-80 bg-gray-700 rounded-lg overflow-hidden mb-4">
             <img
               src={rasmlar[currentIndex]}
               alt={`${elon.ism} - ${currentIndex + 1}`}
