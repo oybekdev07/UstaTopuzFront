@@ -401,7 +401,7 @@ i18n
               price: "0 so'm",
               features: [
                 "1 ta e'lon joylash",
-                "E'lon 7 kun faol",
+                "E'lon 31 kun faol",
                 "Asosiy ma'lumotlar ko'rsatiladi",
                 "Qidiruvda pastroqda chiqadi",
               ],
@@ -413,10 +413,9 @@ i18n
               price: "29,000 so'm",
               features: [
                 "5 ta e'lon joylash",
-                "E'lon 14 kun faol",
-                "To'liq profil va portfolio",
+                "E'lon 31 kun faol",
+                "Elonda FAOL USTA yozuv turadi",
                 "Qidiruvda yuqorida chiqadi",
-                "Mijozlar baholari",
               ],
               buttonText: "Sotib Olish",
             },
@@ -426,7 +425,7 @@ i18n
               price: "49,000 so'm",
               features: [
                 "Cheksiz e'lon joylash",
-                "E'lon 30 kun faol",
+                "E'lon 31 kun faol",
                 "Premium profil ko'rinishi",
                 "Qidiruvda birinchi sahifada",
                 "Vip belgisi va reklama",

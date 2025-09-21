@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import ProfileSidebar from "./ProfileSidebar";
 import { FaCheck } from "react-icons/fa";
+import { HiBadgeCheck } from "react-icons/hi"; // ✅ Qo‘shildi
 
 function Tariffs() {
   const { t } = useTranslation();
@@ -32,7 +33,6 @@ function Tariffs() {
         t("tariffs.pro.features.1"),
         t("tariffs.pro.features.2"),
         t("tariffs.pro.features.3"),
-        t("tariffs.pro.features.4"),
       ],
       buttonText: t("tariffs.pro.buttonText"),
       popular: true,
@@ -41,8 +41,8 @@ function Tariffs() {
       id: "premium",
       name: t("tariffs.premium.name"),
       description: t("tariffs.premium.description"),
-      price: t("tariffs.premium.price"),
-      period: t("tariffs.period"),
+      price: t("tariffs.premium.price"), // masalan: "49,000 so'm"
+      period: t("tariffs.period"), // masalan: "/oy"
       features: [
         t("tariffs.premium.features.0"),
         t("tariffs.premium.features.1"),
@@ -52,6 +52,7 @@ function Tariffs() {
       ],
       buttonText: t("tariffs.premium.buttonText"),
       popular: false,
+      vip: true, // ✅ VIP belgisi qo‘shamiz
     },
   ];
 
@@ -80,9 +81,18 @@ function Tariffs() {
                     : "shadow-lg border-gray-200"
                 }`}
               >
+                {/* Most Popular */}
                 {tariff.popular && (
                   <div className="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
                     {t("tariffs.mostPopular")}
+                  </div>
+                )}
+
+                {/* VIP Badge */}
+                {tariff.vip && (
+                  <div className="absolute top-0 right-0 flex items-center gap-1 bg-black text-white text-xs font-bold px-3 py-1 rounded-bl-lg">
+                    <HiBadgeCheck className="text-[#0095f6] h-4 w-4" />
+                    VIP
                   </div>
                 )}
 
