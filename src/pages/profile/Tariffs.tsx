@@ -1,12 +1,27 @@
 import { useTranslation } from "react-i18next";
 import ProfileSidebar from "./ProfileSidebar";
 import { FaCheck } from "react-icons/fa";
-import { HiBadgeCheck } from "react-icons/hi"; // ✅ Qo‘shildi
+import { HiBadgeCheck } from "react-icons/hi";
+import { useNavigate } from "react-router-dom";
+
+// Define the Tariff interface
+interface Tariff {
+  id: string;
+  name: string;
+  description: string;
+  price: string;
+  period: string;
+  features: string[];
+  buttonText: string;
+  popular: boolean;
+  vip?: boolean;
+}
 
 function Tariffs() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
 
-  const tariffs = [
+  const tariffs: Tariff[] = [
     {
       id: "starter",
       name: t("tariffs.starter.name"),
@@ -41,8 +56,8 @@ function Tariffs() {
       id: "premium",
       name: t("tariffs.premium.name"),
       description: t("tariffs.premium.description"),
-      price: t("tariffs.premium.price"), // masalan: "49,000 so'm"
-      period: t("tariffs.period"), // masalan: "/oy"
+      price: t("tariffs.premium.price"),
+      period: t("tariffs.period"),
       features: [
         t("tariffs.premium.features.0"),
         t("tariffs.premium.features.1"),
@@ -52,9 +67,15 @@ function Tariffs() {
       ],
       buttonText: t("tariffs.premium.buttonText"),
       popular: false,
-      vip: true, // ✅ VIP belgisi qo‘shamiz
+      vip: true,
     },
   ];
+
+  // ✅ Tarif sotib olishga o'tish funksiyasi
+  const handlePurchase = (tariff: Tariff) => {
+    // Sotib olish sahifasiga yo'naltiramiz
+    navigate("/tariffspurchase", { state: { tariff } });
+  };
 
   return (
     <div className="lg:px-4 lg:py-8">
@@ -120,7 +141,10 @@ function Tariffs() {
                     ))}
                   </ul>
 
-                  <button className="w-full py-3 px-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105 cursor-pointer">
+                  <button
+                    onClick={() => handlePurchase(tariff)}
+                    className="w-full py-3 px-6 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105 cursor-pointer"
+                  >
                     {tariff.buttonText}
                   </button>
                 </div>

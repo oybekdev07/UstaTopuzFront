@@ -420,7 +420,7 @@ i18n
               buttonText: "Sotib Olish",
             },
             premium: {
-              name: "Top Usta",
+              name: "To'p Usta",
               description: "Eng yaxshi ustalar uchun",
               price: "49,000 so'm",
               features: [

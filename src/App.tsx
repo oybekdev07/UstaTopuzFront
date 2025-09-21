@@ -18,6 +18,7 @@ import ElonjoylashtirishQoidalari from "./pages/footerAbout/ElonjoylashtirishQoi
 import HamkorlikUchun from "./pages/footerAbout/HamkorlikUchun";
 import QollabQuvvatlash from "./pages/footerAbout/QollabQuvvatlash";
 import Reyting from "./pages/profile/Reyting";
+import TariffPurchase from "./pages/profile/TariffPurchase";
 
 function App() {
   const routes = createBrowserRouter([
@@ -66,6 +67,14 @@ function App() {
           element: (
             <ProtectedRoute>
               <Tariffs />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/tariffspurchase",
+          element: (
+            <ProtectedRoute>
+              <TariffPurchase />
             </ProtectedRoute>
           ),
         },
