@@ -1,6 +1,6 @@
 // src/components/ElonKorish.tsx
 import { useEffect, useState } from "react";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "./firebase/config";
 import { useParams } from "react-router-dom";
 import {
@@ -34,10 +34,12 @@ interface Elon {
   createdAt?: any;
   fayl_soni?: number;
   rasmlar?: string[];
+  uid?: string; // Foydalanuvchi ID si
   // Eski maydonlar ham qo'shildi
   manzil?: string;
   murojaatVaqti?: string;
   phone?: string;
+  avatarUrl?: string; // Eski avatar maydoni
 }
 
 export default function ElonKorish() {
@@ -48,6 +50,25 @@ export default function ElonKorish() {
   const [error, setError] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [usersData, setUsersData] = useState<Record<string, any>>({}); // Foydalanuvchi ma'lumotlari
+
+  useEffect(() => {
+    // Foydalanuvchi ma'lumotlarini yuklash
+    const fetchUsersData = async () => {
+      try {
+        const usersSnapshot = await getDocs(collection(db, "users"));
+        const usersDataMap: Record<string, any> = {};
+        usersSnapshot.forEach((doc) => {
+          usersDataMap[doc.id] = doc.data();
+        });
+        setUsersData(usersDataMap);
+      } catch (error) {
+        console.error("Foydalanuvchi ma'lumotlarini yuklashda xato:", error);
+      }
+    };
+
+    fetchUsersData();
+  }, []);
 
   useEffect(() => {
     if (!id) {
@@ -85,6 +106,18 @@ export default function ElonKorish() {
     fetchData();
   }, [id, t]);
 
+  // To'g'ri avatar URL ni olish funksiyasi
+  const getAvatarUrl = (master: Elon | null) => {
+    if (!master) return "/default-avatar.png";
+
+    // Agar masterda uid maydoni bo'lsa va ushbu foydalanuvchining yangi avatari bo'lsa
+    if (master.uid && usersData[master.uid] && usersData[master.uid].avatar) {
+      return usersData[master.uid].avatar;
+    }
+    // Aks holda masterdagi avatarUrl dan foydalanish
+    return master.avatarUrl || "/default-avatar.png";
+  };
+
   // Rasmlar doim massiv bo'ladi (yangi koddan olingan)
   const rasmlar = elon?.rasmlar ?? [];
 
@@ -120,6 +153,8 @@ export default function ElonKorish() {
     );
   if (!elon) return null;
 
+  const avatarUrl = getAvatarUrl(elon);
+
   return (
     <div className="max-w-4xl mx-auto p-6 mt-6">
       {/* Image modal */}
@@ -147,8 +182,17 @@ export default function ElonKorish() {
       <div className="bg-white rounded-xl shadow-md overflow-hidden mb-6">
         <div className="p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-300 rounded-full flex items-center justify-center text-2xl font-bold text-blue-700">
-              {elon.ism ? elon.ism.charAt(0).toUpperCase() : "U"}
+            {/* Avatar qismi - yangilandi */}
+            <div className="relative">
+              <img
+                src={avatarUrl}
+                alt={elon.ism}
+                className="w-20 h-20 rounded-full border-4 border-white object-cover"
+                onError={(e) => {
+                  // Agar rasm yuklanmasa, default rasmni ko'rsatish
+                  e.currentTarget.src = "/default-avatar.png";
+                }}
+              />
             </div>
             <div>
               <h1 className="text-2xl font-bold text-gray-800">{elon.ism}</h1>

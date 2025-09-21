@@ -33,16 +33,35 @@ interface ElonData {
   fayl_soni: number;
   createdAt: any;
   uid: string;
+  avatarUrl?: string;
 }
 
 function Elons() {
   const { t } = useTranslation();
   const { currentUser } = useAuth();
-  const [activeTab, setActiveTab] = useState<"active" | "archived">("active");
   const [elons, setElons] = useState<ElonData[]>([]);
   const [editingElon, setEditingElon] = useState<ElonData | null>(null);
   const [formData, setFormData] = useState<Partial<ElonData>>({});
   const [loading, setLoading] = useState(true);
+  const [usersData, setUsersData] = useState<Record<string, any>>({}); // Foydalanuvchi ma'lumotlari
+
+  useEffect(() => {
+    // Foydalanuvchi ma'lumotlarini yuklash
+    const fetchUsersData = async () => {
+      try {
+        const usersSnapshot = await getDocs(collection(db, "users"));
+        const usersDataMap: Record<string, any> = {};
+        usersSnapshot.forEach((doc) => {
+          usersDataMap[doc.id] = doc.data();
+        });
+        setUsersData(usersDataMap);
+      } catch (error) {
+        console.error("Foydalanuvchi ma'lumotlarini yuklashda xato:", error);
+      }
+    };
+
+    fetchUsersData();
+  }, []);
 
   // Fetch user's announcements
   useEffect(() => {
@@ -69,8 +88,20 @@ function Elons() {
     fetchElons();
   }, [currentUser, t]);
 
+  // To'g'ri avatar URL ni olish funksiyasi
+  const getAvatarUrl = (master: ElonData) => {
+    // Agar masterda uid maydoni bo'lsa va ushbu foydalanuvchining yangi avatari bo'lsa
+    if (master.uid && usersData[master.uid] && usersData[master.uid].avatar) {
+      return usersData[master.uid].avatar;
+    }
+    // Aks holda masterdagi avatarUrl dan foydalanish
+    return master.avatarUrl || "/default-avatar.png";
+  };
+
   // Handle delete
   const handleDelete = async (id: string) => {
+    if (!window.confirm(t("elons.alerts.deleteConfirm"))) return;
+
     try {
       await deleteDoc(doc(db, "ustalar", id));
       setElons(elons.filter((elon) => elon.id !== id));
@@ -200,118 +231,101 @@ function Elons() {
           <h2 className="text-[#0F172B] text-xl font-semibold mb-5">
             {t("elons.title")}
           </h2>
-          {/* Tabs */}
-          <div className="flex border border-[#90A4BB] rounded-lg overflow-hidden w-full">
-            {["active", "archived"].map((tab) => (
-              <button
-                key={tab}
-                className={`w-1/2 text-center py-3 font-medium transition-colors duration-200 ${
-                  activeTab === tab
-                    ? "bg-[#0099664D] text-[#009966] cursor-pointer"
-                    : "bg-white text-[#0F172B] hover:bg-gray-50 cursor-pointer"
-                }`}
-                onClick={() => setActiveTab(tab as "active" | "archived")}
-              >
-                {tab === "active"
-                  ? t("elons.tabs.active")
-                  : t("elons.tabs.archived")}
-              </button>
-            ))}
-          </div>
+
           {/* Tab contents */}
           <div className="mt-5">
-            {activeTab === "active" && (
-              <div>
-                {loading ? (
-                  <div className="flex justify-center items-center h-64">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-                  </div>
-                ) : elons.length > 0 ? (
-                  elons.map((elon) => (
-                    <div
-                      key={elon.id}
-                      className="p-5 border border-[#90A4BB] rounded-lg mb-4"
-                    >
-                      <div className="flex flex-col md:flex-row gap-4">
-                        {/* Left Block */}
-                        <div className="flex md:flex-col items-center md:items-start gap-2 shrink-0">
-                          <img
-                            src="https://cdn-icons-png.flaticon.com/512/9187/9187604.png"
-                            alt={t("elons.userAlt")}
-                            className="w-12 h-12 rounded-full object-cover"
-                          />
-                          <p className="text-sm font-medium text-[#0F172BB2]">
-                            {elon.kategoriya}
-                          </p>
-                          <p className="text-sm font-medium text-[#90A4BB]">
-                            {elon.narx} {t("elons.currency")}
-                          </p>
-                        </div>
-                        {/* Center Block */}
-                        <div className="flex flex-col md:w-[200px]">
-                          <p className="text-[#0F172B] text-base font-semibold">
-                            {elon.ism}
-                          </p>
-                          <div className="flex gap-2 items-center mt-1">
-                            <div className="flex">
-                              {Array.from({ length: 5 }).map((_, i) => (
-                                <CiStar
-                                  key={i}
-                                  className="w-4 h-4 text-yellow-500"
-                                />
-                              ))}
-                            </div>
-                            <p className="text-xs text-[#0F172BB2]">
-                              {t("elons.reviews", { count: 5 })}
-                            </p>
+            {loading ? (
+              <div className="flex justify-center items-center h-64">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+              </div>
+            ) : elons.length > 0 ? (
+              elons.map((elon) => {
+                const avatarUrl = getAvatarUrl(elon);
+
+                return (
+                  <div
+                    key={elon.id}
+                    className="p-5 border border-[#90A4BB] rounded-lg mb-4"
+                  >
+                    <div className="flex flex-col md:flex-row gap-4">
+                      {/* Left Block */}
+                      <div className="flex md:flex-col items-center md:items-start gap-2 shrink-0">
+                        <img
+                          src={avatarUrl}
+                          alt={t("elons.userAlt")}
+                          className="w-12 h-12 rounded-full object-cover"
+                          onError={(e) => {
+                            // Agar rasm yuklanmasa, default rasmni ko'rsatish
+                            e.currentTarget.src = "/default-avatar.png";
+                          }}
+                        />
+                        <p className="text-sm font-medium text-[#0F172BB2]">
+                          {elon.kategoriya}
+                        </p>
+                        <p className="text-sm font-medium text-[#90A4BB]">
+                          {elon.narx} {t("elons.currency")}
+                        </p>
+                      </div>
+                      {/* Center Block */}
+                      <div className="flex flex-col md:w-[200px]">
+                        <p className="text-[#0F172B] text-base font-semibold">
+                          {elon.ism}
+                        </p>
+                        <div className="flex gap-2 items-center mt-1">
+                          <div className="flex">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <CiStar
+                                key={i}
+                                className="w-4 h-4 text-yellow-500"
+                              />
+                            ))}
                           </div>
-                        </div>
-                        {/* Right Block */}
-                        <div className="flex flex-col flex-1">
-                          <h3 className="text-[#0F172B] text-sm md:text-base font-medium mb-2">
-                            {elon.mutaxasislik}
-                          </h3>
-                          <div className="flex flex-wrap gap-2 text-[#90A4BB] text-xs md:text-sm">
-                            <div className="flex items-center gap-1">
-                              <IoLocation />
-                              <span>{elon.manzil}</span>
-                            </div>
-                            <span className="ml-auto md:ml-0">
-                              {elon.createdAt?.toDate
-                                ? elon.createdAt
-                                    .toDate()
-                                    .toLocaleDateString("uz-UZ")
-                                : t("elons.noData")}
-                            </span>
-                          </div>
+                          <p className="text-xs text-[#0F172BB2]">
+                            {t("elons.reviews", { count: 5 })}
+                          </p>
                         </div>
                       </div>
-                      {/* Actions */}
-                      <div className="flex justify-end gap-3 mt-4">
-                        <MdModeEditOutline
-                          className="text-[#009966] cursor-pointer w-5 h-5"
-                          onClick={() => handleEdit(elon)}
-                          title={t("elons.actions.edit")}
-                        />
-                        <FaTrashCan
-                          className="text-red-600 cursor-pointer w-5 h-5"
-                          onClick={() => handleDelete(elon.id)}
-                          title={t("elons.actions.delete")}
-                        />
+                      {/* Right Block */}
+                      <div className="flex flex-col flex-1">
+                        <h3 className="text-[#0F172B] text-sm md:text-base font-medium mb-2">
+                          {elon.mutaxasislik}
+                        </h3>
+                        <div className="flex flex-wrap gap-2 text-[#90A4BB] text-xs md:text-sm">
+                          <div className="flex items-center gap-1">
+                            <IoLocation />
+                            <span>{elon.manzil}</span>
+                          </div>
+                          <span className="ml-auto md:ml-0">
+                            {elon.createdAt?.toDate
+                              ? elon.createdAt
+                                  .toDate()
+                                  .toLocaleDateString("uz-UZ")
+                              : t("elons.noData")}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <p className="text-gray-500">{t("elons.noActiveAds")}</p>
-                )}
-              </div>
-            )}
-            {activeTab === "archived" && (
-              <div className="p-5 border border-[#90A4BB] rounded-lg">
-                {t("elons.archivedContent")}
-              </div>
+                    {/* Actions */}
+                    <div className="flex justify-end gap-3 mt-4">
+                      <MdModeEditOutline
+                        className="text-[#009966] cursor-pointer w-5 h-5"
+                        onClick={() => handleEdit(elon)}
+                        title={t("elons.actions.edit")}
+                      />
+                      <FaTrashCan
+                        className="text-red-600 cursor-pointer w-5 h-5"
+                        onClick={() => handleDelete(elon.id)}
+                        title={t("elons.actions.delete")}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-gray-500">{t("elons.noActiveAds")}</p>
             )}
           </div>
+
           {/* Edit Form */}
           {editingElon && (
             <div className="mt-5 p-5 border border-[#90A4BB] rounded-lg">

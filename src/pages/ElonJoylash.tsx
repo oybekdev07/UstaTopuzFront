@@ -61,14 +61,14 @@ export default function ElonJoylash() {
     if (!e.target.files) return;
     const files = Array.from(e.target.files);
     setFileList((prev) => {
-      const next = [...prev, ...files].slice(0, 10); // limit 10 ta rasmga chekladik
+      const next = [...prev, ...files].slice(0, 3);
       return next;
     });
     // previewlarni yangilash
     const newPreviews = Array.from(e.target.files).map((f) =>
       URL.createObjectURL(f)
     );
-    setPreviews((prev) => [...prev, ...newPreviews].slice(0, 10));
+    setPreviews((prev) => [...prev, ...newPreviews].slice(0, 3));
   };
 
   const removeImage = (index: number) => {

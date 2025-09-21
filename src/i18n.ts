@@ -201,7 +201,7 @@ i18n
               additionalInfo: "Qo'shimcha ma'lumotlar",
               bio: "Bio",
               uploadPhoto: "Foto yuklash",
-              uploadHint: "Bir nechta rasm va video yuklash mumkin",
+              uploadHint: "3 dona rasim yuklash mumkin",
             },
             contactInfo: {
               title: "Bog'lanish uchun ma'lumotlar",
@@ -618,7 +618,7 @@ i18n
               additionalInfo: "Дополнительная информация",
               bio: "Био",
               uploadPhoto: "Загрузить фото",
-              uploadHint: "Можно загрузить несколько фото и видео",
+              uploadHint: "Вы можете загрузить 3 фотографии.",
             },
             contactInfo: {
               title: "Контактная информация",
@@ -1032,7 +1032,7 @@ i18n
               additionalInfo: "Additional Information",
               bio: "Bio",
               uploadPhoto: "Upload Photo",
-              uploadHint: "You can upload multiple photos and videos",
+              uploadHint: "You can upload 3 pictures.",
             },
             contactInfo: {
               title: "Contact Information",
